@@ -28,12 +28,12 @@ from torch import nn
 SOURCE_EXTERNAL = "external"
 SOURCE_TIMM = "timm"
 SOURCE_TORCHVISION = "torchvision"
-
+SOURCE_PYTORCHCV = "pytorchcv"  # third model zoo to load from when 
 # Externally sourced implementations are consulted first. A project-local implementation is
 # normally added because the library version is absent or known to differ from the paper, so it
 # must take precedence; shadowing is made visible through ResolvedModel.also_available_in rather
 # than being prevented.
-DEFAULT_RESOLUTION_ORDER: tuple[str, ...] = (SOURCE_EXTERNAL, SOURCE_TIMM, SOURCE_TORCHVISION)
+DEFAULT_RESOLUTION_ORDER: tuple[str, ...] = (SOURCE_EXTERNAL, SOURCE_TIMM, SOURCE_TORCHVISION, SOURCE_PYTORCHCV)
 
 
 class RegistryError(RuntimeError):
@@ -508,6 +508,30 @@ class TorchvisionProvider(ModelProvider):
         import fnmatch
         names = sorted(self._model_names())
         return fnmatch.filter(names, pattern) if pattern else names
+
+
+class PyTorchCVProvider(ModelProvider):
+    """
+    Classification architectures supplied by pytorchcv.
+    """
+
+    source = SOURCE_PYTORCHCV
+
+    def __init__(self) -> None:
+        self._ptcv = None
+        self._probed = False
+        self._names: frozenset[str] | None = None
+
+    def _lib(self):
+        """Import pytorchcv on first use and cache the result.
+
+        Returns:
+            The pytorchcv module, or None when it is not installed.
+        """
+        if not self._probed:
+            self._ptcv = _try_import("pytorchcv")
+            self._probed = True
+        return self._ptcv
 
 
 @dataclass(frozen=True)
