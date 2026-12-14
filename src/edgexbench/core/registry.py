@@ -251,14 +251,6 @@ def _try_import(module_name: str):
     Returns:
         The imported module, or None if it cannot be imported.
     """
-    # [AUDIT G3] A broken install (e.g. a timm built against another torch) raises errors
-    # other than ImportError; those used to crash every resolution. They now disable the one
-    # provider, with the reason printed rather than hidden.
-    # Before:
-    #   try:
-    #       return importlib.import_module(module_name)
-    #   except ImportError:
-    #       return None
     try:
         return importlib.import_module(module_name)
     except ImportError:
@@ -275,8 +267,8 @@ class TimmProvider(ModelProvider):
     source = SOURCE_TIMM
 
     def __init__(self) -> None:
-        self._timm = None
-        self._probed = False
+        self._timm = None #thre actual timm module is stored here after first import
+        self._probed = False #This checks to see if the module has not been imported yet.
 
     def _lib(self):
         """Import timm on first use and cache the result.
@@ -310,7 +302,7 @@ class TimmProvider(ModelProvider):
         return getattr(lib, "__version__", "unknown") if lib else "unavailable"
 
     def has(self, name: str) -> bool:
-        """Report whether timm defines the architecture.
+        """Report whether timm defines the given architecture.
 
         Args:
             name: Architecture identifier.
@@ -322,7 +314,8 @@ class TimmProvider(ModelProvider):
         return bool(lib and lib.is_model(name))
 
     def build(self, name: str, num_classes: int, **kwargs: Any) -> nn.Module:
-        """Instantiate a timm architecture without pretrained weights.
+        """
+        Instantiate a timm architecture without pretrained weights.
 
         Args:
             name: Architecture identifier.
@@ -330,7 +323,7 @@ class TimmProvider(ModelProvider):
             **kwargs: Forwarded to timm.create_model.
 
         Returns:
-            The untrained module.
+            The untrained module.(nn.Module)
 
         Raises:
             RegistryError: If timm is unavailable or construction fails.
@@ -401,12 +394,7 @@ class TorchvisionProvider(ModelProvider):
         Returns:
             The set of classification architecture names, empty when torchvision is absent.
         """
-        # [AUDIT G3] list_models(module=...) only exists from torchvision 0.14; on older
-        # releases this raised AttributeError inside every resolve(). Fall back to the public
-        # lowercase builders in torchvision.models.
-        # Before:
-        #   self._names = (frozenset(lib.models.list_models(module=lib.models))
-        #                  if lib else frozenset())
+
         if self._names is None:
             lib = self._lib()
             if lib is None:
@@ -555,7 +543,6 @@ class ExternalEntry:
     paper: str | None = None
     notes: str | None = None
 
-
 class ExternalProvider(ModelProvider):
     """Architectures registered in-process from vendored or third-party repositories.
 
@@ -697,7 +684,6 @@ class ExternalProvider(ModelProvider):
                  "paper": e.paper, "notes": e.notes}
                 for e in sorted(self._entries.values(), key=lambda x: x.name)]
 
-
 class ModelRegistry:
     """
     Resolves architecture names across an ordered set of providers.
@@ -715,18 +701,7 @@ class ModelRegistry:
             order: Provider identifiers in resolution priority order. Defaults to
                 DEFAULT_RESOLUTION_ORDER.
         """
-        # [AUDIT G1] With a custom provider list that lacked an ExternalProvider,
-        # register_external wrote into an orphan provider that resolution never consulted.
-        # One is now always part of the provider set.
-        # Before:
-        #   self.external = ExternalProvider()
-        #   if providers is None:
-        #       providers = [self.external, TimmProvider(), TorchvisionProvider()]
-        #   else:
-        #       for p in providers:
-        #           if isinstance(p, ExternalProvider):
-        #               self.external = p
-        #   self._providers: dict[str, ModelProvider] = {p.source: p for p in providers}
+      
         self.external = ExternalProvider()
         if providers is None:
             providers = [self.external, TimmProvider(), TorchvisionProvider()]
@@ -739,8 +714,6 @@ class ModelRegistry:
                 providers.append(self.external)
         self._providers: dict[str, ModelProvider] = {p.source: p for p in providers}
         self._order = tuple(order or DEFAULT_RESOLUTION_ORDER)
-
-    # ---- registration -------------------------------------------------------------------
 
     def register_external(self, name: str, builder: Callable[..., nn.Module], *,
                           repo: str, commit: str, paper: str | None = None,
@@ -771,8 +744,6 @@ class ModelRegistry:
                           paper=paper, notes=notes),
             overwrite=overwrite,
         )
-
-    # ---- queries ------------------------------------------------------------------------
 
     def providers_with(self, name: str) -> list[str]:
         """List every provider that defines an architecture.
@@ -852,8 +823,6 @@ class ModelRegistry:
             info.update(repo=e.repo, commit=e.commit, paper=e.paper, notes=e.notes)
         return info
 
-    # ---- resolution ---------------------------------------------------------------------
-
     def _provider_version(self, source: str, name: str) -> str:
         """Report the version string to record for one resolution.
 
@@ -912,11 +881,7 @@ class ModelRegistry:
                     f"comes from an outside repository.")
             chosen, others = found[0], tuple(found[1:])
 
-        # [AUDIT T9] Build with, and record, the provider's effective kwargs so a forced
-        # argument such as aux_logits=False appears in every checkpoint's provenance.
-        # Before:
-        #   module = self._providers[chosen].build(spec.name, num_classes, **dict(spec.kwargs))
-        #   ... kwargs=dict(spec.kwargs),
+ 
         provider = self._providers[chosen]
         kwargs = provider.effective_kwargs(spec.name, spec.kwargs)
         module = provider.build(spec.name, num_classes, **kwargs)
@@ -929,10 +894,6 @@ class ModelRegistry:
             kwargs=kwargs,
             also_available_in=others,
         )
-
-#TO DO: Implement BackboneProvider and DetectorProvider classes, 
-# following the same pattern as TimmProvider and TorchvisionProvider, 
-# to support additional model sources and types.
 
 
 def add_repo_to_path(path: "str | Path") -> Path:
