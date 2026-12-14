@@ -22,19 +22,39 @@ from edgexbench.export.base import (ExportContext, ExportError, ExportTarget, To
                                     have_command, have_module, module_version, run_logged)
 from edgexbench.export.calibration import to_nhwc_float
 
-# The Hailo-8 is a reduced-capacity part, not a Hailo-8. A binary compiled for the larger
-# device will not load on it, so the architecture is fixed here rather than left configurable.
-HW_ARCH = "hailo8"
+HW_ARCHS: dict[str, str] = {
+    "hailo8": "hailo-8",
+    "hailo8l": "hailo-8l",
+    "hailo8r": "hailo-8r",
+    "hailo15h": "hailo-15h",
+}
+DEFAULT_HW_ARCH = "hailo8"
 
 
 class HailoTarget(ExportTarget):
     """Hailo-8, via the Hailo Dataflow Compiler."""
 
-    name = "hailo-8"
     artifact_suffix = ".hef"
     needs_calibration = True
     description = "Hailo-8 — Dataflow Compiler parse, optimize and compile to HEF"
 
+    def __init__(self, hw_arch: str = DEFAULT_HW_ARCH) -> None:
+        """Initialise the target for one Hailo device architecture.
+
+        Args:
+            hw_arch: Device architecture identifier, for example "hailo8" or "hailo8l".
+
+        Raises:
+            ValueError: If the architecture is not recognised.
+        """
+        if hw_arch not in HW_ARCHS:
+            raise ValueError(f"unknown hw_arch {hw_arch!r}; expected one of {sorted(HW_ARCHS)}")
+        self.hw_arch = hw_arch
+        # The artefact directory encodes the architecture, so binaries for different Hailo
+        # devices never overwrite one another and the skip rule treats them independently.
+        self.name = HW_ARCHS[hw_arch]
+        self.description = f"Hailo {hw_arch} — Dataflow Compiler parse, optimize and compile to HEF"
+    
     def check_toolchain(self) -> dict[str, Any]:
         """Verify the Dataflow Compiler is importable.
 
@@ -52,7 +72,7 @@ class HailoTarget(ExportTarget):
                 "  Hailo-8/8L. This cannot run on the Raspberry Pi hosting the accelerator.")
         return {"hailo_sdk_client": module_version("hailo_sdk_client"),
                 "hailortcli": bool(have_command("hailortcli")),
-                "hw_arch": HW_ARCH}
+                "hw_arch": self.hw_arch}
 
     def host_note(self) -> str:
         """Describe where this target may be built.
@@ -117,14 +137,14 @@ class HailoTarget(ExportTarget):
 
         row: dict[str, Any] = {
             "precision": "int8",
-            "hw_arch": HW_ARCH,
+            "hw_arch": self.hw_arch,
             "calib_n": int(len(ctx.calibration)),
             "simplified": source != ctx.onnx_path,
             "optimization_level": optimization_level,
             "hailo_sdk_client": module_version("hailo_sdk_client"),
         }
 
-        runner = ClientRunner(hw_arch=HW_ARCH)
+        runner = ClientRunner(hw_arch=self.hw_arch)
 
         # ---- stage 1: parse ----
         # The input shape is pinned explicitly. The graph is already static at batch 1, but

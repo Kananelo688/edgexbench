@@ -24,7 +24,8 @@ from typing import Any
 import numpy as np
 
 from edgexbench.export.base import (ExportContext, ExportError, ExportTarget, ToolchainError,
-                                    have_command, have_module, module_version, run_logged)
+                                    ensure_onnx2tf_sample_data, have_command, have_module,
+                                    module_version, run_logged)
 from edgexbench.export.calibration import to_nhwc_float
 
 
@@ -85,27 +86,45 @@ class TpuTarget(ExportTarget):
     description = "Coral Edge TPU — onnx2tf, full-integer TFLite, edgetpu_compiler"
 
     def check_toolchain(self) -> dict[str, Any]:
-        """Verify the three-stage toolchain is present.
+        """Verify the three-stage toolchain is present and actually importable.
 
         Returns:
             Mapping describing the detected toolchain.
 
         Raises:
-            ToolchainError: If any stage is missing.
+            ToolchainError: If any stage is missing or fails to initialise.
         """
+        from edgexbench.export.base import import_or_none
+
         missing = []
         if not have_command("onnx2tf"):
-            missing.append("onnx2tf (pip install onnx2tf)")
-        if not have_module("tensorflow"):
-            missing.append("tensorflow (pip install 'tensorflow<=2.19.0')")
+            missing.append("onnx2tf CLI not on PATH (pip install onnx2tf)")
         if not have_command("edgetpu_compiler"):
-            missing.append("edgetpu_compiler (apt install edgetpu-compiler; x86_64 Linux only)")
+            missing.append("edgetpu_compiler not on PATH "
+                        "(apt install edgetpu-compiler; x86_64 Linux only)")
+
+        # Imported, not merely located: TensorFlow's binary extensions fail at import time when
+        # built against a different NumPy, and that must stop the run here rather than after
+        # the ONNX stage.
+        tf, tf_err = import_or_none("tensorflow")
+        if tf is None:
+            missing.append(f"tensorflow is installed but fails to import -> {tf_err}\n")
+        o2t, o2t_err = import_or_none("onnx2tf")
+        if o2t is None and tf is not None:
+            missing.append(f"onnx2tf is installed but fails to import -> {o2t_err}")
+        o2t = import_or_none("onnx2tf")
+        if o2t is None and tf is not None:
+            missing.append("onnx2tf is installed but fails to import")
+
         if missing:
             raise ToolchainError(
                 "Edge TPU toolchain incomplete:\n  - " + "\n  - ".join(missing) +
                 "\n\nSee the target's host note for the full environment recipe.")
-        return {"tensorflow": module_version("tensorflow"),
-                "onnx2tf": module_version("onnx2tf"),
+
+        import numpy
+        return {"tensorflow": getattr(tf, "__version__", "unknown"),
+                "onnx2tf": getattr(o2t, "__version__", "unknown"),
+                "numpy": numpy.__version__,
                 "edgetpu_compiler": shutil.which("edgetpu_compiler")}
 
     def host_note(self) -> str:
@@ -137,12 +156,20 @@ class TpuTarget(ExportTarget):
         if saved.exists():
             shutil.rmtree(saved, ignore_errors=True)
 
+        # onnx2tf resolves its sample-data file relative to the working directory, so the
+        # converter is run inside the per-model work directory where we have placed it. The
+        # -i and -o paths are absolute, so the change of directory affects nothing else.
+        sample_path, created = ensure_onnx2tf_sample_data(ctx.work_dir)
+        if created:
+            print(f"      wrote {sample_path.name} (synthetic; avoids onnx2tf's download)")
+
         result = run_logged(
             ["onnx2tf", "-i", str(ctx.onnx_path), "-o", str(saved),
              "-osd",     # emit a SavedModel, not only the converter's own TFLite files
              "-coion",   # keep the original input and output names so later stages match
              "-n"],      # non-verbose
-            ctx.log_path("onnx2tf"))
+            ctx.log_path("onnx2tf"),
+            cwd=ctx.work_dir)
         if not result.ok or not saved.exists():
             raise ExportError(
                 f"onnx2tf failed (exit {result.returncode}); see "
@@ -222,30 +249,54 @@ class TpuTarget(ExportTarget):
             raise ExportError("this target quantises and requires a calibration set")
 
         out_path = ctx.out_dir / f"{ctx.model}{self.artifact_suffix}"
+
+        # ---- stage 1: ONNX -> TensorFlow SavedModel ----
         saved = self._to_saved_model(ctx)
 
-        # The CPU-side TFLite model is kept: it is the reference for measuring how much the
-        # accelerator actually contributes, and the input the compiler consumed.
+        # ---- stage 2: SavedModel -> full-integer TFLite ----
+        # Kept on disk: it is the CPU-side reference for measuring how much the accelerator
+        # actually contributes, and the exact input the compiler consumed.
         tflite_path = ctx.out_dir / f"{ctx.model}_int8.tflite"
         info = self._to_int8_tflite(ctx, saved, tflite_path)
 
-        # -s prints the operation-mapping summary. The compiler names its output
-        # <stem>_edgetpu.tflite, which is exactly artifact_suffix, so no rename is needed.
+        # ---- stage 3: TFLite -> Edge TPU ----
+        # -s prints the operation-mapping summary. The compiler derives its output name from
+        # the INPUT stem, so compiling <model>_int8.tflite yields <model>_int8_edgetpu.tflite;
+        # it is renamed below to the artefact name the skip rule expects.
         result = run_logged(
             ["edgetpu_compiler", "-s", "-o", str(ctx.out_dir), str(tflite_path)],
             ctx.log_path("edgetpu"))
         stats = parse_compiler_log(result.output)
 
-        if not result.ok or not out_path.exists():
+        if not result.ok:
             raise ExportError(
-                f"edgetpu_compiler failed (exit {result.returncode}). "
+                f"edgetpu_compiler exited {result.returncode}. "
                 f"{stats.get('unsupported_notes') or ''} Tail: {result.tail(300)}")
+
+        produced = ctx.out_dir / f"{tflite_path.stem}_edgetpu.tflite"
+        if produced.exists():
+            if produced != out_path:
+                produced.replace(out_path)
+        elif not out_path.exists():
+            # Distinguished from a non-zero exit: the compiler reported success but wrote
+            # nothing where expected, which means its naming convention has changed.
+            candidates = sorted(p.name for p in ctx.out_dir.glob(f"{ctx.model}*_edgetpu.tflite"))
+            raise ExportError(
+                f"edgetpu_compiler reported success but {produced.name} is absent; "
+                f"found instead: {candidates or 'nothing'}")
+
+        # The compiler also writes its own .log beside the artefact; move it under logs/ so the
+        # artefact directory holds only deliverables.
+        stray = ctx.out_dir / f"{tflite_path.stem}_edgetpu.log"
+        if stray.exists():
+            stray.replace(ctx.log_dir / f"{ctx.model}.edgetpu_compiler.log")
 
         row: dict[str, Any] = {
             "precision": "int8-full",
             "calib_n": int(len(ctx.calibration)),
             "tflite_mb": round(tflite_path.stat().st_size / 2 ** 20, 3),
             "compiler_log": str(ctx.paths.relative(result.log_path)),
+            "onnx2tf_sample_data": "synthetic (fixed seed; onnx2tf self-check only)",
             **info, **stats,
         }
 

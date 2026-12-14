@@ -11,7 +11,7 @@ DATE-CREATED:   2026-12-14
 """
 
 from __future__ import annotations
-
+import importlib
 import json
 import os
 import platform
@@ -33,7 +33,9 @@ from edgexbench.core.results import (STATUS_COMPLETED, STATUS_FAILED, ResultsLay
 # Default timeout for an external compiler invocation. Accelerator compilers routinely take
 # several minutes per model; a shorter limit would abort legitimate work.
 COMPILE_TIMEOUT_S: int = 3600
-
+ONNX2TF_SAMPLE_COUNT: int = 20
+ONNX2TF_SAMPLE_SHAPE: tuple[int, int, int, int] = (ONNX2TF_SAMPLE_COUNT, 128, 128, 3)
+ONNX2TF_SAMPLE_NAME: str = (f"calibration_image_sample_data_{ONNX2TF_SAMPLE_COUNT}x128x128x3_float32.npy")
 
 class ExportError(RuntimeError):
     """Raised when a conversion step fails or its toolchain is unusable."""
@@ -92,7 +94,25 @@ def module_version(name: str) -> str:
     except Exception:
         return "unavailable"
 
+def import_or_none(name: str) -> tuple[Any | None, str]:
+    """Import a module, returning it alongside any failure message.
 
+    Distinct from have_module, which only locates a package without executing it. A package
+    that is present but broken - a binary extension built against a different NumPy or
+    protobuf, say - passes a find_spec check and then fails mid-conversion, after expensive
+    earlier stages have run. The failure text is returned rather than discarded, because the
+    underlying message names the real conflict and a generic "fails to import" does not.
+
+    Args:
+        name: Fully qualified module name.
+
+    Returns:
+        The imported module and an empty string, or None and the failure message.
+    """
+    try:
+        return importlib.import_module(name), ""
+    except Exception as exc:
+        return None, f"{type(exc).__name__}: {exc}".replace("\n", " ")[:300]
 # -----------------------------------------------------------------------------------------
 # Logged subprocess execution
 # -----------------------------------------------------------------------------------------
@@ -175,7 +195,31 @@ def run_logged(command: Sequence[str], log_path: Path, *,
                       f"# {time.strftime('%Y-%m-%d %H:%M:%S')}\n\n{output}")
     return CommandResult(list(command), code, output, round(elapsed, 1), log_path)
 
+def ensure_onnx2tf_sample_data(directory: Path, seed: int = 42) -> tuple[Path, bool]:
+    """Provide onnx2tf's dummy test array so it never attempts a download.
 
+    The content is synthetic and generated from a fixed seed, which makes it deterministic
+    across machines. That is acceptable because the array feeds only onnx2tf's own accuracy
+    self-check: it never reaches the converted weights, and the graphs this pipeline converts
+    are statically shaped, so no shape inference depends on it. Conversion correctness is
+    covered independently by the ONNX parity check upstream and the quantised-tensor
+    inspection downstream.
+
+    Args:
+        directory: Directory onnx2tf will run in, where it looks for the file.
+        seed: Seed for the synthetic contents.
+
+    Returns:
+        The file path, and whether this call created it.
+    """
+
+    ensure_dir(directory)
+    path = directory / ONNX2TF_SAMPLE_NAME
+    if path.exists():
+        return path, False
+    rng = np.random.default_rng(seed)
+    np.save(path, rng.random(ONNX2TF_SAMPLE_SHAPE, dtype=np.float32))
+    return path, True
 # -----------------------------------------------------------------------------------------
 # Per-model context
 # -----------------------------------------------------------------------------------------

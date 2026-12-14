@@ -25,11 +25,15 @@ from edgexbench.core.paths import ensure_dir, get_paths
 from edgexbench.core.results import atomic_write_text
 from edgexbench.export.base import ToolchainError, run_export, summarise
 from edgexbench.export.calibration import CalibrationError, load_calibration
-from edgexbench.export.onnx_stage import DEFAULT_BATCH, DEFAULT_OPSET, ensure_onnx
+# from edgexbench.export.onnx_stage import DEFAULT_BATCH, DEFAULT_OPSET, ensure_onnx
 from edgexbench.export.targets import (DESCRIPTIONS, all_names, available_targets, get_target,
                                        resolve_name)
 
 
+
+DEFAULT_OPSET = 13
+DEFAULT_BATCH = 1
+# from edgexbench.export.onnx_stage import DEFAULT_BATCH, DEFAULT_OPSET, ensure_onnx
 def build_parser() -> argparse.ArgumentParser:
     """Define the command-line interface.
 
@@ -192,6 +196,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     print(f"  tools  : {toolchain}")
 
     # ---- stage 1: ONNX, shared by every target ----
+    from edgexbench.export.onnx_stage import ensure_onnx
     try:
         graphs = ensure_onnx(
             paths, task, only=args.only,

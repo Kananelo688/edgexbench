@@ -1,0 +1,12 @@
+Edge TPU Compiler version 16.0.384591198
+Input: /home/chabeli/Private/edgexbench/binaries/tpu/classification/mobilenetv2_100_int8.tflite
+Output: /home/chabeli/Private/edgexbench/binaries/tpu/classification/mobilenetv2_100_int8_edgetpu.tflite
+
+Operator                       Count      Status
+
+DEPTHWISE_CONV_2D              17         Mapped to Edge TPU
+CONV_2D                        35         Mapped to Edge TPU
+FULLY_CONNECTED                1          Mapped to Edge TPU
+ADD                            10         Mapped to Edge TPU
+PAD                            5          Mapped to Edge TPU
+MEAN                           1          Mapped to Edge TPU
