@@ -5,7 +5,6 @@
   "seed": 1234,
   "dtype": "uint8",
   "layout": "NHWC",
-  "range": "[0,255] raw pixels, not normalised",
   "sha256_16": "ea836e1bc0c94f28",
   "source": "dir:C:/Users/chabz/MSc/ai-accelerators/datasets/imageNet-100",
   "pool_size": 130000,
@@ -269,5 +268,8 @@
     "train.X4/n01986214/n01986214_9785.JPEG",
     "train.X4/n02051845/n02051845_11083.JPEG",
     "train.X4/n02051845/n02051845_9795.JPEG"
-  ]
+  ],
+  "value_range": "[0,255] raw pixels, not normalised",
+  "source_kind": "images",
+  "geometry_exact": true
 }
