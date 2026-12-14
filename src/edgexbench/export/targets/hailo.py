@@ -1,6 +1,6 @@
 """
 FILENAME:       src/edgexbench/export/targets/hailo.py
-DESCRIPTION:    Hailo-8L target, via the Hailo Dataflow Compiler's three stages:
+DESCRIPTION:    Hailo-8 target, via the Hailo Dataflow Compiler's three stages:
                 parse -> optimize (quantise) -> compile, producing a HEF.
                 The stages are kept distinct and their failures labelled separately because
                 they mean very different things. A parse failure is an unsupported operator and
@@ -22,18 +22,18 @@ from edgexbench.export.base import (ExportContext, ExportError, ExportTarget, To
                                     have_command, have_module, module_version, run_logged)
 from edgexbench.export.calibration import to_nhwc_float
 
-# The Hailo-8L is a reduced-capacity part, not a Hailo-8. A binary compiled for the larger
+# The Hailo-8 is a reduced-capacity part, not a Hailo-8. A binary compiled for the larger
 # device will not load on it, so the architecture is fixed here rather than left configurable.
-HW_ARCH = "hailo8l"
+HW_ARCH = "hailo8"
 
 
 class HailoTarget(ExportTarget):
-    """Hailo-8L, via the Hailo Dataflow Compiler."""
+    """Hailo-8, via the Hailo Dataflow Compiler."""
 
-    name = "hailo-8l"
+    name = "hailo-8"
     artifact_suffix = ".hef"
     needs_calibration = True
-    description = "Hailo-8L — Dataflow Compiler parse, optimize and compile to HEF"
+    description = "Hailo-8 — Dataflow Compiler parse, optimize and compile to HEF"
 
     def check_toolchain(self) -> dict[str, Any]:
         """Verify the Dataflow Compiler is importable.
