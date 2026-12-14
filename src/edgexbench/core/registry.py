@@ -39,7 +39,6 @@ DEFAULT_RESOLUTION_ORDER: tuple[str, ...] = (SOURCE_EXTERNAL, SOURCE_TIMM, SOURC
 class RegistryError(RuntimeError):
     """Raised when an architecture cannot be resolved or a provider is misconfigured."""
 
-
 @dataclass(frozen=True)
 class ModelSpec:
     """
@@ -117,7 +116,6 @@ class ModelSpec:
             Mapping of field name to value, with kwargs copied to a plain dict.
         """
         return {"name": self.name, "source": self.source, "kwargs": dict(self.kwargs)}
-
 
 @dataclass
 class ResolvedModel:

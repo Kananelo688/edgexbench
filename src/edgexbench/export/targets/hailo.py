@@ -1,0 +1,193 @@
+"""
+FILENAME:       src/edgexbench/export/targets/hailo.py
+DESCRIPTION:    Hailo-8L target, via the Hailo Dataflow Compiler's three stages:
+                parse -> optimize (quantise) -> compile, producing a HEF.
+                The stages are kept distinct and their failures labelled separately because
+                they mean very different things. A parse failure is an unsupported operator and
+                is the clearest possible deployability signal. An optimize failure or a poor
+                signal-to-noise ratio means the architecture quantises badly despite compiling.
+                A compile failure is a resource-allocation problem, and a model too large for
+                one context is split into several that the device swaps at runtime.
+AUTHOR:         Kananelo Chabeli
+DATE-CREATED:   2026-12-14
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import Any
+
+from edgexbench.export.base import (ExportContext, ExportError, ExportTarget, ToolchainError,
+                                    have_command, have_module, module_version, run_logged)
+from edgexbench.export.calibration import to_nhwc_float
+
+# The Hailo-8L is a reduced-capacity part, not a Hailo-8. A binary compiled for the larger
+# device will not load on it, so the architecture is fixed here rather than left configurable.
+HW_ARCH = "hailo8l"
+
+
+class HailoTarget(ExportTarget):
+    """Hailo-8L, via the Hailo Dataflow Compiler."""
+
+    name = "hailo-8l"
+    artifact_suffix = ".hef"
+    needs_calibration = True
+    description = "Hailo-8L — Dataflow Compiler parse, optimize and compile to HEF"
+
+    def check_toolchain(self) -> dict[str, Any]:
+        """Verify the Dataflow Compiler is importable.
+
+        Returns:
+            Mapping describing the detected toolchain.
+
+        Raises:
+            ToolchainError: If the compiler is not installed.
+        """
+        if not have_module("hailo_sdk_client"):
+            raise ToolchainError(
+                "the Hailo Dataflow Compiler is not installed.\n"
+                "  It is x86_64 Linux only and is downloaded from the Hailo Developer Zone\n"
+                "  (free account required), not from PyPI. Use the release that supports\n"
+                "  Hailo-8/8L. This cannot run on the Raspberry Pi hosting the accelerator.")
+        return {"hailo_sdk_client": module_version("hailo_sdk_client"),
+                "hailortcli": bool(have_command("hailortcli")),
+                "hw_arch": HW_ARCH}
+
+    def host_note(self) -> str:
+        """Describe where this target may be built.
+
+        Returns:
+            A note on the host requirement.
+        """
+        return ("x86_64 Linux only, and typically in its own virtual environment: the Dataflow "
+                "Compiler pins older numpy and protobuf versions that conflict with a modern "
+                "PyTorch stack. Build here, copy the .hef to the Pi that hosts the device.")
+
+    def _simplify(self, ctx: ExportContext) -> Path:
+        """Simplify the ONNX graph before parsing, when the simplifier is available.
+
+        The Hailo parser is strict about graph shape. Simplification folds constant subgraphs
+        and collapses redundant reshape and transpose chains, removing a common class of parse
+        failure. It is a semantics-preserving rewrite, so it does not change what is measured,
+        but it is a difference from the graph other targets consume and is therefore recorded.
+
+        Args:
+            ctx: Export context.
+
+        Returns:
+            Path of the simplified graph, or the original when simplification is unavailable.
+        """
+        if ctx.option("no_simplify") or not have_module("onnxsim"):
+            return ctx.onnx_path
+        try:
+            import onnx
+            from onnxsim import simplify
+
+            model, ok = simplify(onnx.load(str(ctx.onnx_path)))
+            if not ok:
+                return ctx.onnx_path
+            out = ctx.work_path(f"{ctx.model}_simplified.onnx")
+            onnx.save(model, str(out))
+            return out
+        except Exception as exc:
+            print(f"      onnxsim skipped ({type(exc).__name__}); parsing the original graph")
+            return ctx.onnx_path
+
+    def export(self, ctx: ExportContext) -> dict[str, Any]:
+        """Run parse, optimize and compile for one model.
+
+        Args:
+            ctx: Export context.
+
+        Returns:
+            Extra columns for the results row.
+
+        Raises:
+            ExportError: If any stage fails, with the stage named in the message.
+        """
+        from hailo_sdk_client import ClientRunner
+
+        if ctx.calibration is None:
+            raise ExportError("this target quantises and requires a calibration set")
+
+        out_path = ctx.out_dir / f"{ctx.model}{self.artifact_suffix}"
+        source = self._simplify(ctx)
+        optimization_level = int(ctx.option("optimization_level", 1))
+
+        row: dict[str, Any] = {
+            "precision": "int8",
+            "hw_arch": HW_ARCH,
+            "calib_n": int(len(ctx.calibration)),
+            "simplified": source != ctx.onnx_path,
+            "optimization_level": optimization_level,
+            "hailo_sdk_client": module_version("hailo_sdk_client"),
+        }
+
+        runner = ClientRunner(hw_arch=HW_ARCH)
+
+        # ---- stage 1: parse ----
+        # The input shape is pinned explicitly. The graph is already static at batch 1, but
+        # stating it means a mismatch fails here with a clear message rather than surfacing as
+        # a confusing allocation error during compilation.
+        try:
+            runner.translate_onnx_model(
+                str(source), ctx.model,
+                net_input_shapes={"input": [1, 3, ctx.resolution, ctx.resolution]})
+        except Exception as exc:
+            raise ExportError(f"[parse] {type(exc).__name__}: {exc}") from exc
+        parsed_har = ctx.work_path(f"{ctx.model}.har")
+        runner.save_har(str(parsed_har))
+
+        # ---- stage 2: optimize ----
+        # The compiler expects channels-last float images. No normalisation layer is declared
+        # in the model script, so the images must arrive already normalised exactly as in
+        # training.
+        calib = to_nhwc_float(ctx.calibration)
+
+        # optimization_level is the main dial: 0 is plain min/max, 1 adds equalisation and is
+        # the vendor default, and higher levels add bias correction and fine-tuning at the cost
+        # of compile time. The default is kept because tuning it per model is exactly the
+        # per-architecture adjustment the common track rules out.
+        script_lines = [f"model_optimization_flavor(optimization_level={optimization_level})"]
+        extra = ctx.option("alls")
+        if extra:
+            script_lines += Path(extra).read_text().splitlines()
+        runner.load_model_script("\n".join(script_lines) + "\n")
+
+        try:
+            runner.optimize(calib)
+        except Exception as exc:
+            raise ExportError(f"[optimize] {type(exc).__name__}: {exc}") from exc
+
+        # The quantised archive is kept regardless of the intermediate setting: it is what you
+        # reopen to inspect per-layer signal-to-noise if a model's accuracy disappoints.
+        quantised_har = ctx.out_dir / f"{ctx.model}_quantized.har"
+        runner.save_har(str(quantised_har))
+        row["quantized_har_mb"] = round(quantised_har.stat().st_size / 2 ** 20, 3)
+        row["quantized_har"] = str(ctx.paths.relative(quantised_har))
+
+        # ---- stage 3: compile ----
+        try:
+            hef = runner.compile()
+        except Exception as exc:
+            raise ExportError(f"[compile] {type(exc).__name__}: {exc}") from exc
+        out_path.write_bytes(hef)
+
+        # ---- introspection ----
+        # The context count explains an otherwise inexplicable latency result: a multi-context
+        # model reloads weights between contexts on every inference.
+        if have_command("hailortcli"):
+            result = run_logged(["hailortcli", "parse-hef", str(out_path)],
+                                ctx.log_path("hef_info"), timeout=120)
+            if result.ok:
+                row["hef_info_log"] = str(ctx.paths.relative(result.log_path))
+                match = re.search(r"Number of contexts:\s*(\d+)", result.output, re.IGNORECASE)
+                if match:
+                    contexts = int(match.group(1))
+                    row["hef_contexts"] = contexts
+                    if contexts > 1:
+                        row["warning"] = (
+                            f"the binary uses {contexts} contexts; the device swaps weights "
+                            f"between them, which carries a latency penalty")
+        return row
