@@ -55,6 +55,8 @@ def build_parser() -> argparse.ArgumentParser:
                     help="rebuild these models even when an artefact exists")
     ap.add_argument("--force-all", action="store_true", help="rebuild everything")
 
+    
+
     onnx = ap.add_argument_group("ONNX stage")
     onnx.add_argument("--opset", type=int, default=DEFAULT_OPSET,
                       help="ONNX opset; raised automatically for architectures that need it")
@@ -82,6 +84,9 @@ def build_parser() -> argparse.ArgumentParser:
                        help="extra Hailo model-script lines to append")
     hailo.add_argument("--no-simplify", action="store_true",
                        help="parse the original graph instead of simplifying it first")
+    hailo.add_argument("--hw-arch", default="hailo8",
+                       choices=["hailo8", "hailo8l", "hailo8r", "hailo15h"],
+                       help="Hailo device architecture; a binary for one does not suit another")
 
     jetson = ap.add_argument_group("jetson options")
     jetson.add_argument("--precision", choices=["int8", "fp16", "fp32"], default="int8",
@@ -178,6 +183,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     kwargs: dict[str, Any] = {}
     if target_name == "jetson":
         kwargs["precision"] = args.precision
+    target = get_target(target_name, **kwargs)
+
+    if target_name == "hailo":
+        kwargs["hw_arch"] = args.hw_arch
     target = get_target(target_name, **kwargs)
 
     print(f"edgexbench export engine")
