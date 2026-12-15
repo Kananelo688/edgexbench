@@ -183,8 +183,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     kwargs: dict[str, Any] = {}
     if target_name == "jetson":
         kwargs["precision"] = args.precision
-    target = get_target(target_name, **kwargs)
-
     if target_name == "hailo":
         kwargs["hw_arch"] = args.hw_arch
     target = get_target(target_name, **kwargs)
@@ -205,18 +203,50 @@ def main(argv: Sequence[str] | None = None) -> int:
     print(f"  tools  : {toolchain}")
 
     # ---- stage 1: ONNX, shared by every target ----
-    from edgexbench.export.onnx_stage import ensure_onnx
-    try:
-        graphs = ensure_onnx(
-            paths, task, only=args.only,
-            force=(args.only or []) if args.force_onnx else [],
-            opset=args.opset, batch=args.batch, resolution=args.res,
-            dynamic_batch=args.dynamic_batch, verify=not args.no_verify, debug=args.debug)
-    except Exception as exc:
-        print(f"\nONNX stage failed: {type(exc).__name__}: {exc}", file=sys.stderr)
-        return 2
+
+    # The graphs are resolved from disk first. Importing the export stage pulls in torch, which
+    # is absent on a device that only compiles - the Jetson builds engines from graphs exported
+    # elsewhere and has no reason to carry a training stack. The stage is therefore imported
+    # only when something actually needs exporting.
+    suffix = "_debug" if args.debug else ""
+    onnx_dir = paths.checkpoint_dir("onnx", task + suffix)
+    existing = sorted(onnx_dir.glob("*.onnx")) if onnx_dir.is_dir() else []
+    if args.only:
+        wanted = set(args.only)
+        existing = [g for g in existing if g.stem in wanted]
+
+    ckpt_dir = paths.checkpoint_dir("pytorch", task + suffix)
+    checkpoints = (sorted(p for p in ckpt_dir.glob("*.pt")
+                          if not p.name.endswith(".resume.pt")) if ckpt_dir.is_dir() else [])
+    if args.only:
+        checkpoints = [p for p in checkpoints if p.stem in set(args.only)]
+    missing = [p.stem for p in checkpoints if p.stem not in {g.stem for g in existing}]
+
+    if missing or args.force_onnx:
+        try:
+            from edgexbench.export.onnx_stage import ensure_onnx
+        except ImportError as exc:
+            print(f"\nONNX export is needed for {missing or 'a forced re-export'} but the "
+                  f"export stage cannot be imported here: {exc}\n"
+                  f"  This host has no training stack. Export the graphs on a machine that "
+                  f"does, then copy checkpoint/onnx/{task}/ across.", file=sys.stderr)
+            return 2
+        try:
+            graphs = ensure_onnx(
+                paths, task, only=args.only,
+                force=(args.only or []) if args.force_onnx else [],
+                opset=args.opset, batch=args.batch, resolution=args.res,
+                dynamic_batch=args.dynamic_batch, verify=not args.no_verify, debug=args.debug)
+        except Exception as exc:
+            print(f"\nONNX stage failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+            return 2
+    else:
+        graphs = existing
+        print(f"\n--- ONNX stage ({task}) ---")
+        print(f"  {len(graphs)} graphs already present; nothing to export")
+
     if not graphs:
-        print("no ONNX graphs available to convert", file=sys.stderr)
+        print(f"no ONNX graphs under {onnx_dir}", file=sys.stderr)
         return 2
 
     # ---- calibration ----
@@ -273,7 +303,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                   f"({r.get('ops_tpu')}/{r.get('ops_total')} ops)")
 
     failures = [r for r in rows if r["status"] != "completed"]
-    if failures and target.name == "hailo-8l":
+    if failures and target.name.startswith("hailo"):
         print("\nFailure stage breakdown:")
         for stage in ("[parse]", "[optimize]", "[compile]"):
             hit = [r["model"] for r in failures if stage in r["error"]]
