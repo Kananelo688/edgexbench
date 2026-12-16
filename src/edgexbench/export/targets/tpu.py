@@ -223,15 +223,25 @@ class TpuTarget(ExportTarget):
         except Exception as exc:
             raise ExportError(f"TFLite INT8 conversion failed: {exc}") from exc
 
-        interpreter = tf.lite.Interpreter(model_path=str(out))
-        interpreter.allocate_tensors()
-        details = interpreter.get_tensor_details()
-        n_float = sum(1 for d in details if d["dtype"] in (np.float32, np.float16))
-        return {"tflite_tensors": len(details),
-                "tflite_int8_tensors": sum(1 for d in details if d["dtype"] == np.int8),
-                "tflite_float_tensors": n_float,
-                "tflite_input_dtype": interpreter.get_input_details()[0]["dtype"].__name__,
-                "tensorflow": tf.__version__}
+                # XNNPACK is the default delegate and can refuse a graph it would never be asked to
+        # run here; this interpreter exists only to read tensor dtypes. Delegates are disabled,
+        # and a failed inspection must not fail an otherwise-good conversion.
+        try:
+            interpreter = tf.lite.Interpreter(
+                model_path=str(out), experimental_delegates=[])
+            interpreter.allocate_tensors()
+            details = interpreter.get_tensor_details()
+            n_float = sum(1 for d in details if d["dtype"] in (np.float32, np.float16))
+            info = {"tflite_tensors": len(details),
+                    "tflite_int8_tensors": sum(1 for d in details if d["dtype"] == np.int8),
+                    "tflite_float_tensors": n_float,
+                    "tflite_input_dtype": interpreter.get_input_details()[0]["dtype"].__name__}
+        except Exception as exc:
+            info = {"tflite_inspect_error": f"{type(exc).__name__}: {exc}"[:200]}
+        info["tensorflow"] = tf.__version__
+        ctx.measure(**info)
+        return info
+
 
     def export(self, ctx: ExportContext) -> dict[str, Any]:
         """Run the full Edge TPU chain for one model.

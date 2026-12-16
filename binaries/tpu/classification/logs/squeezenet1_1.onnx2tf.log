@@ -1,0 +1,84 @@
+$ onnx2tf -i /home/chabeli/Private/edgexbench/checkpoint/onnx/classification/squeezenet1_1.onnx -o /home/chabeli/Private/edgexbench/binaries/tpu/classification/_work/squeezenet1_1_saved_model -osd -coion -n
+# exit=0  seconds=3.5  host=Vivobook
+# 2026-12-15 10:45:53
+
+Saved artifact at '/home/chabeli/Private/edgexbench/binaries/tpu/classification/_work/squeezenet1_1_saved_model'. The following endpoints are available:
+
+* Endpoint 'serving_default'
+  inputs_0 (POSITIONAL_ONLY): TensorSpec(shape=(1, 224, 224, 3), dtype=tf.float32, name='input')
+Output Type:
+  TensorSpec(shape=(1, 100), dtype=tf.float32, name=None)
+Captures:
+  134236119011344: TensorSpec(shape=(3, 3, 3, 64), dtype=tf.float32, name=None)
+  134236119011728: TensorSpec(shape=(64,), dtype=tf.float32, name=None)
+  134236119015568: TensorSpec(shape=(1, 1, 64, 16), dtype=tf.float32, name=None)
+  134236119015184: TensorSpec(shape=(16,), dtype=tf.float32, name=None)
+  134236119017488: TensorSpec(shape=(3, 3, 16, 64), dtype=tf.float32, name=None)
+  134236119015952: TensorSpec(shape=(1, 1, 16, 64), dtype=tf.float32, name=None)
+  134236119017680: TensorSpec(shape=(64,), dtype=tf.float32, name=None)
+  134236119016144: TensorSpec(shape=(64,), dtype=tf.float32, name=None)
+  134236119018256: TensorSpec(shape=(1, 1, 128, 16), dtype=tf.float32, name=None)
+  134236119018640: TensorSpec(shape=(16,), dtype=tf.float32, name=None)
+  134236119015376: TensorSpec(shape=(3, 3, 16, 64), dtype=tf.float32, name=None)
+  134236119018832: TensorSpec(shape=(1, 1, 16, 64), dtype=tf.float32, name=None)
+  134236119019024: TensorSpec(shape=(64,), dtype=tf.float32, name=None)
+  134236119018448: TensorSpec(shape=(64,), dtype=tf.float32, name=None)
+  134236119019216: TensorSpec(shape=(1, 1, 128, 32), dtype=tf.float32, name=None)
+  134236119019408: TensorSpec(shape=(32,), dtype=tf.float32, name=None)
+  134236119019984: TensorSpec(shape=(3, 3, 32, 128), dtype=tf.float32, name=None)
+  134236119019792: TensorSpec(shape=(1, 1, 32, 128), dtype=tf.float32, name=None)
+  134236119020176: TensorSpec(shape=(128,), dtype=tf.float32, name=None)
+  134236119019600: TensorSpec(shape=(128,), dtype=tf.float32, name=None)
+  134236119020560: TensorSpec(shape=(1, 1, 256, 32), dtype=tf.float32, name=None)
+  134236119020368: TensorSpec(shape=(32,), dtype=tf.float32, name=None)
+  134236119009808: TensorSpec(shape=(3, 3, 32, 128), dtype=tf.float32, name=None)
+  134236119020944: TensorSpec(shape=(1, 1, 32, 128), dtype=tf.float32, name=None)
+  134236119010960: TensorSpec(shape=(128,), dtype=tf.float32, name=None)
+  134236119015760: TensorSpec(shape=(128,), dtype=tf.float32, name=None)
+  134236119020752: TensorSpec(shape=(1, 1, 256, 48), dtype=tf.float32, name=None)
+  134236119021136: TensorSpec(shape=(48,), dtype=tf.float32, name=None)
+  134236119021712: TensorSpec(shape=(3, 3, 48, 192), dtype=tf.float32, name=None)
+  134236119021520: TensorSpec(shape=(1, 1, 48, 192), dtype=tf.float32, name=None)
+  134236119021904: TensorSpec(shape=(192,), dtype=tf.float32, name=None)
+  134236119021328: TensorSpec(shape=(192,), dtype=tf.float32, name=None)
+  134236119022288: TensorSpec(shape=(1, 1, 384, 48), dtype=tf.float32, name=None)
+  134236119022096: TensorSpec(shape=(48,), dtype=tf.float32, name=None)
+  134236119022864: TensorSpec(shape=(3, 3, 48, 192), dtype=tf.float32, name=None)
+  134236119022672: TensorSpec(shape=(1, 1, 48, 192), dtype=tf.float32, name=None)
+  134236119023056: TensorSpec(shape=(192,), dtype=tf.float32, name=None)
+  134236119022480: TensorSpec(shape=(192,), dtype=tf.float32, name=None)
+  134236119023440: TensorSpec(shape=(1, 1, 384, 64), dtype=tf.float32, name=None)
+  134236119023248: TensorSpec(shape=(64,), dtype=tf.float32, name=None)
+  134236042215888: TensorSpec(shape=(3, 3, 64, 256), dtype=tf.float32, name=None)
+  134236042215696: TensorSpec(shape=(1, 1, 64, 256), dtype=tf.float32, name=None)
+  134236042216080: TensorSpec(shape=(256,), dtype=tf.float32, name=None)
+  134236042215504: TensorSpec(shape=(256,), dtype=tf.float32, name=None)
+  134236042216464: TensorSpec(shape=(1, 1, 512, 64), dtype=tf.float32, name=None)
+  134236042216272: TensorSpec(shape=(64,), dtype=tf.float32, name=None)
+  134236042217040: TensorSpec(shape=(3, 3, 64, 256), dtype=tf.float32, name=None)
+  134236042216848: TensorSpec(shape=(1, 1, 64, 256), dtype=tf.float32, name=None)
+  134236042217232: TensorSpec(shape=(256,), dtype=tf.float32, name=None)
+  134236042216656: TensorSpec(shape=(256,), dtype=tf.float32, name=None)
+  134236042217616: TensorSpec(shape=(1, 1, 512, 100), dtype=tf.float32, name=None)
+  134236042217424: TensorSpec(shape=(100,), dtype=tf.float32, name=None)
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1797324349.923382  334459 cuda_dnn.cc:8579] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+E0000 00:00:1797324349.926549  334459 cuda_blas.cc:1407] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+W0000 00:00:1797324349.935209  334459 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+W0000 00:00:1797324349.935225  334459 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+W0000 00:00:1797324349.935227  334459 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+W0000 00:00:1797324349.935228  334459 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+AttributeError: 'MessageFactory' object has no attribute 'GetPrototype'
+AttributeError: 'MessageFactory' object has no attribute 'GetPrototype'
+AttributeError: 'MessageFactory' object has no attribute 'GetPrototype'
+AttributeError: 'MessageFactory' object has no attribute 'GetPrototype'
+AttributeError: 'MessageFactory' object has no attribute 'GetPrototype'
+I0000 00:00:1797324352.137744  334459 devices.cc:67] Number of eligible GPUs (core count >= 8, compute capability >= 0.0): 0
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797324352.137870  334459 single_machine.cc:374] Starting new session
+W0000 00:00:1797324352.220731  334459 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1797324352.220752  334459 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.
+I0000 00:00:1797324352.322034  334459 devices.cc:67] Number of eligible GPUs (core count >= 8, compute capability >= 0.0): 0
+I0000 00:00:1797324352.322120  334459 single_machine.cc:374] Starting new session
+W0000 00:00:1797324352.425321  334459 tf_tfl_flatbuffer_helpers.cc:365] Ignored output_format.
+W0000 00:00:1797324352.425373  334459 tf_tfl_flatbuffer_helpers.cc:368] Ignored drop_control_dependency.

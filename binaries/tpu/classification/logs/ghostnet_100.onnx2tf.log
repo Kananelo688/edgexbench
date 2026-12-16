@@ -1,0 +1,98 @@
+$ onnx2tf -i /home/chabeli/Private/edgexbench/checkpoint/onnx/classification/ghostnet_100.onnx -o /home/chabeli/Private/edgexbench/binaries/tpu/classification/_work/ghostnet_100_saved_model -osd -coion -n
+# exit=1  seconds=7.8  host=Vivobook
+# 2026-12-15 18:03:35
+
+[31mERROR:[0m The trace log is below.
+Traceback (most recent call last):
+  File "/home/chabeli/venvs/edgex-tpu/lib/python3.12/site-packages/onnx2tf/utils/common_functions.py", line 314, in print_wrapper_func
+    result = func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chabeli/venvs/edgex-tpu/lib/python3.12/site-packages/onnx2tf/utils/common_functions.py", line 388, in inverted_operation_enable_disable_wrapper_func
+    result = func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chabeli/venvs/edgex-tpu/lib/python3.12/site-packages/onnx2tf/utils/common_functions.py", line 57, in get_replacement_parameter_wrapper_func
+    func(*args, **kwargs)
+  File "/home/chabeli/venvs/edgex-tpu/lib/python3.12/site-packages/onnx2tf/ops/Add.py", line 281, in make_node
+    merge_two_consecutive_identical_ops_into_one(
+  File "/home/chabeli/venvs/edgex-tpu/lib/python3.12/site-packages/onnx2tf/utils/common_functions.py", line 5559, in merge_two_consecutive_identical_ops_into_one
+    tf.math.add(
+  File "/home/chabeli/venvs/edgex-tpu/lib/python3.12/site-packages/tensorflow/python/ops/weak_tensor_ops.py", line 142, in wrapper
+    return op(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/chabeli/venvs/edgex-tpu/lib/python3.12/site-packages/tensorflow/python/util/traceback_utils.py", line 153, in error_handler
+    raise e.with_traceback(filtered_tb) from None
+  File "/home/chabeli/venvs/edgex-tpu/lib/python3.12/site-packages/tf_keras/src/layers/core/tf_op_layer.py", line 119, in handle
+    return TFOpLambda(op)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chabeli/venvs/edgex-tpu/lib/python3.12/site-packages/tf_keras/src/utils/traceback_utils.py", line 72, in error_handler
+    del filtered_tb
+        ^^^^^^^^^^^
+ValueError: Exception encountered when calling layer "tf.math.add_12" (type TFOpLambda).
+
+Dimensions must be equal, but are 16 and 112 for '{{node tf.math.add_12/Add}} = AddV2[T=DT_FLOAT](Placeholder, Placeholder_1)' with input shapes: [1,16,112,16], [1,112,112,16].
+
+Call arguments received by layer "tf.math.add_12" (type TFOpLambda):
+  • x=tf.Tensor(shape=(1, 16, 112, 16), dtype=float32)
+  • y=tf.Tensor(shape=(1, 112, 112, 16), dtype=float32)
+  • name='wa/blocks/blocks.0/blocks.0.0/Add'
+
+[31mERROR:[0m input_onnx_file_path: /home/chabeli/Private/edgexbench/checkpoint/onnx/classification/ghostnet_100.onnx
+[31mERROR:[0m onnx_op_name: wa/blocks/blocks.0/blocks.0.0/Add
+[31mERROR:[0m Read this and deal with it. https://github.com/PINTO0309/onnx2tf#parameter-replacement
+[31mERROR:[0m Alternatively, if the input OP has a dynamic dimension, use the -b or -ois option to rewrite it to a static shape and try again.
+[31mERROR:[0m If the input OP of ONNX before conversion is NHWC or an irregular channel arrangement other than NCHW, use the -kt or -kat option.
+[31mERROR:[0m Also, for models that include NonMaxSuppression in the post-processing, try the -onwdt option.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1797350607.606523 1062943 cuda_dnn.cc:8579] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+E0000 00:00:1797350607.609563 1062943 cuda_blas.cc:1407] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+W0000 00:00:1797350607.617467 1062943 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+W0000 00:00:1797350607.617480 1062943 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+W0000 00:00:1797350607.617481 1062943 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+W0000 00:00:1797350607.617482 1062943 computation_placer.cc:177] computation placer already registered. Please check linkage and avoid linking the same target more than once.
+AttributeError: 'MessageFactory' object has no attribute 'GetPrototype'
+AttributeError: 'MessageFactory' object has no attribute 'GetPrototype'
+AttributeError: 'MessageFactory' object has no attribute 'GetPrototype'
+AttributeError: 'MessageFactory' object has no attribute 'GetPrototype'
+AttributeError: 'MessageFactory' object has no attribute 'GetPrototype'
+Traceback (most recent call last):
+  File "/home/chabeli/venvs/edgex-tpu/bin/onnx2tf", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/chabeli/venvs/edgex-tpu/lib/python3.12/site-packages/onnx2tf/onnx2tf.py", line 3100, in main
+    model = convert(
+            ^^^^^^^^
+  File "/home/chabeli/venvs/edgex-tpu/lib/python3.12/site-packages/onnx2tf/onnx2tf.py", line 1304, in convert
+    raise ex
+  File "/home/chabeli/venvs/edgex-tpu/lib/python3.12/site-packages/onnx2tf/onnx2tf.py", line 1218, in convert
+    op.make_node(
+  File "/home/chabeli/venvs/edgex-tpu/lib/python3.12/site-packages/onnx2tf/utils/common_functions.py", line 314, in print_wrapper_func
+    result = func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chabeli/venvs/edgex-tpu/lib/python3.12/site-packages/onnx2tf/utils/common_functions.py", line 388, in inverted_operation_enable_disable_wrapper_func
+    result = func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chabeli/venvs/edgex-tpu/lib/python3.12/site-packages/onnx2tf/utils/common_functions.py", line 57, in get_replacement_parameter_wrapper_func
+    func(*args, **kwargs)
+  File "/home/chabeli/venvs/edgex-tpu/lib/python3.12/site-packages/onnx2tf/ops/Add.py", line 281, in make_node
+    merge_two_consecutive_identical_ops_into_one(
+  File "/home/chabeli/venvs/edgex-tpu/lib/python3.12/site-packages/onnx2tf/utils/common_functions.py", line 5559, in merge_two_consecutive_identical_ops_into_one
+    tf.math.add(
+  File "/home/chabeli/venvs/edgex-tpu/lib/python3.12/site-packages/tensorflow/python/ops/weak_tensor_ops.py", line 142, in wrapper
+    return op(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/home/chabeli/venvs/edgex-tpu/lib/python3.12/site-packages/tensorflow/python/util/traceback_utils.py", line 153, in error_handler
+    raise e.with_traceback(filtered_tb) from None
+  File "/home/chabeli/venvs/edgex-tpu/lib/python3.12/site-packages/tf_keras/src/layers/core/tf_op_layer.py", line 119, in handle
+    return TFOpLambda(op)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chabeli/venvs/edgex-tpu/lib/python3.12/site-packages/tf_keras/src/utils/traceback_utils.py", line 70, in error_handler
+    raise e.with_traceback(filtered_tb) from None
+        ^^^^^^^^^^^
+ValueError: Exception encountered when calling layer "tf.math.add_12" (type TFOpLambda).
+
+Dimensions must be equal, but are 16 and 112 for '{{node tf.math.add_12/Add}} = AddV2[T=DT_FLOAT](Placeholder, Placeholder_1)' with input shapes: [1,16,112,16], [1,112,112,16].
+
+Call arguments received by layer "tf.math.add_12" (type TFOpLambda):
+  • x=tf.Tensor(shape=(1, 16, 112, 16), dtype=float32)
+  • y=tf.Tensor(shape=(1, 112, 112, 16), dtype=float32)
+  • name='wa/blocks/blocks.0/blocks.0.0/Add'

@@ -42,3 +42,247 @@ Refer to the user guide Hailo Dataflow Compiler user guide / Model Optimization 
 2026-12-15 09:14:05,519 - IMPORTANT - sdk_backend.py:1145 - Model Optimization is done
 2026-12-15 09:14:06,086 - INFO - client_runner.py:1881 - Saved HAR to: /home/chabeli/Private/edgexbench/binaries/hailo-8/classification/mobilenetv2_100_quantized.har
 2026-12-15 09:14:06,124 - INFO - hailo_tools_runner.py:510 - To achieve optimal performance, set the compiler_optimization_level to "max" by adding performance_param(compiler_optimization_level=max) to the model script. Note that this may increase compilation time.
+2026-12-15 10:39:00,963 - WARNING - __init__.py:56 - Cannot use graphviz, so no visualizations will be created
+2026-12-15 10:39:01,216 - INFO - parser.py:158 - Translation started on ONNX model efficientnet_b0
+2026-12-15 10:39:01,245 - INFO - parser.py:193 - Restored ONNX model efficientnet_b0 (completion time: 00:00:00.03)
+2026-12-15 10:39:01,375 - INFO - parser.py:216 - Extracted ONNXRuntime meta-data for Hailo model (completion time: 00:00:00.16)
+2026-12-15 10:39:01,811 - INFO - parser.py:367 - Start nodes mapped from original model: 'input': 'efficientnet_b0/input_layer1'.
+2026-12-15 10:39:01,811 - INFO - parser.py:368 - End nodes mapped from original model: '/classifier/Gemm'.
+2026-12-15 10:39:01,870 - INFO - parser.py:289 - Translation completed on ONNX model efficientnet_b0 (completion time: 00:00:00.65)
+2026-12-15 10:39:02,902 - INFO - client_runner.py:1881 - Saved HAR to: /home/chabeli/Private/edgexbench/binaries/hailo-8/classification/_work/efficientnet_b0.har
+2026-12-15 10:39:03,217 - INFO - client_runner.py:504 - Loading model script commands to efficientnet_b0 from string
+2026-12-15 10:39:03,641 - INFO - calib_set_generator.py:130 - Found model with 3 input channels, using real RGB images for calibration instead of sampling random data.
+2026-12-15 10:39:03,868 - IMPORTANT - sdk_backend.py:1133 - Starting Model Optimization
+2026-12-15 10:39:03,998 - WARNING - mo_config.py:194 - Reducing compression level to 0 because requested optimization level equal or less than 1
+2026-12-15 10:39:03,999 - INFO - mo_script_parser.py:91 - Model received quantization params from the hn
+2026-12-15 10:39:07,002 - INFO - algorithm_base.py:149 - MatmulDecompose skipped
+2026-12-15 10:39:07,096 - INFO - algorithm_base.py:152 - Starting Mixed Precision
+2026-12-15 10:39:07,801 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Mixed Precision is done (completion time is 00:00:00.70)
+2026-12-15 10:39:08,071 - INFO - algorithm_base.py:149 - LayerNorm Decomposition skipped
+2026-12-15 10:39:08,568 - INFO - algorithm_base.py:152 - Starting Statistics Collector
+2026-12-15 10:39:08,573 - INFO - stats_collection.py:89 - Using dataset with 64 entries for calibration
+2026-12-15 10:39:30,475 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Statistics Collector is done (completion time is 00:00:21.90)
+2026-12-15 10:39:31,747 - INFO - algorithm_base.py:152 - Starting Fix zp_comp Encoding
+2026-12-15 10:39:31,748 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Fix zp_comp Encoding is done (completion time is 00:00:00.00)
+2026-12-15 10:39:31,749 - INFO - algorithm_base.py:149 - Matmul Equalization skipped
+2026-12-15 10:39:31,749 - INFO - algorithm_base.py:152 - Starting MatmulDecomposeFix
+2026-12-15 10:39:31,750 - INFO - algorithm_base.py:168 - Model Optimization Algorithm MatmulDecomposeFix is done (completion time is 00:00:00.00)
+2026-12-15 10:39:42,374 - INFO - algorithm_base.py:149 - Finetune encoding skipped
+2026-12-15 10:39:42,377 - INFO - algorithm_base.py:152 - Starting Bias Correction
+2026-12-15 10:39:42,422 - INFO - block_by_block.py:325 - The algorithm Bias Correction will use up to 0.67 GB of storage space
+2026-12-15 10:39:42,422 - INFO - bias_correction_v2.py:66 - Using dataset with 64 entries for Bias Correction
+2026-12-15 10:41:43,330 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Bias Correction is done (completion time is 00:02:00.91)
+2026-12-15 10:41:43,349 - INFO - algorithm_base.py:149 - Adaround skipped
+2026-12-15 10:41:43,355 - INFO - algorithm_base.py:149 - Quantization-Aware Fine-Tuning skipped
+2026-12-15 10:41:51,771 - INFO - algorithm_base.py:152 - Starting Layer Noise Analysis
+2026-12-15 10:43:05,312 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Layer Noise Analysis is done (completion time is 00:01:13.54)
+2026-12-15 10:43:05,484 - INFO - quant_checker.py:125 - Output layers signal-to-noise ratio (SNR): measures the quantization noise (higher is better)
+2026-12-15 10:43:05,484 - INFO - quant_checker.py:130 - 	efficientnet_b0/output_layer1 SNR:	3.419 dB
+2026-12-15 10:43:05,487 - INFO - quant_checker.py:171 - The calibration set seems to not be normalized, because the values range is [(-2.117904, 2.2489083), (-2.0357141, 2.4285715), (-1.8044444, 2.64)].
+Since the neural core works in 8-bit (between 0 to 255), a quantization will occur on the CPU of the runtime platform.
+Add a normalization layer to the model to offload the normalization to the neural core.
+Refer to the user guide Hailo Dataflow Compiler user guide / Model Optimization / Optimization Related Model Script Commands / model_modification_commands / normalization for details.
+2026-12-15 10:43:12,207 - IMPORTANT - sdk_backend.py:1145 - Model Optimization is done
+2026-12-15 10:43:12,960 - INFO - client_runner.py:1881 - Saved HAR to: /home/chabeli/Private/edgexbench/binaries/hailo-8/classification/efficientnet_b0_quantized.har
+2026-12-15 10:43:13,001 - INFO - hailo_tools_runner.py:510 - To achieve optimal performance, set the compiler_optimization_level to "max" by adding performance_param(compiler_optimization_level=max) to the model script. Note that this may increase compilation time.
+2026-12-15 11:00:54,436 - INFO - parser.py:158 - Translation started on ONNX model efficientnet_lite0
+2026-12-15 11:00:54,487 - INFO - parser.py:193 - Restored ONNX model efficientnet_lite0 (completion time: 00:00:00.05)
+2026-12-15 11:00:54,636 - INFO - parser.py:216 - Extracted ONNXRuntime meta-data for Hailo model (completion time: 00:00:00.20)
+2026-12-15 11:00:54,969 - INFO - parser.py:367 - Start nodes mapped from original model: 'input': 'efficientnet_lite0/input_layer1'.
+2026-12-15 11:00:54,969 - INFO - parser.py:368 - End nodes mapped from original model: '/classifier/Gemm'.
+2026-12-15 11:00:55,024 - INFO - parser.py:289 - Translation completed on ONNX model efficientnet_lite0 (completion time: 00:00:00.59)
+2026-12-15 11:00:55,881 - INFO - client_runner.py:1881 - Saved HAR to: /home/chabeli/Private/edgexbench/binaries/hailo-8/classification/_work/efficientnet_lite0.har
+2026-12-15 11:00:56,124 - INFO - client_runner.py:504 - Loading model script commands to efficientnet_lite0 from string
+2026-12-15 11:00:56,539 - INFO - calib_set_generator.py:130 - Found model with 3 input channels, using real RGB images for calibration instead of sampling random data.
+2026-12-15 11:00:56,766 - IMPORTANT - sdk_backend.py:1133 - Starting Model Optimization
+2026-12-15 11:00:57,093 - WARNING - mo_config.py:194 - Reducing compression level to 0 because requested optimization level equal or less than 1
+2026-12-15 11:00:57,094 - INFO - mo_script_parser.py:91 - Model received quantization params from the hn
+2026-12-15 11:00:59,536 - INFO - algorithm_base.py:149 - MatmulDecompose skipped
+2026-12-15 11:00:59,607 - INFO - algorithm_base.py:152 - Starting Mixed Precision
+2026-12-15 11:00:59,986 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Mixed Precision is done (completion time is 00:00:00.38)
+2026-12-15 11:01:00,326 - INFO - algorithm_base.py:149 - LayerNorm Decomposition skipped
+2026-12-15 11:01:00,761 - INFO - algorithm_base.py:152 - Starting Statistics Collector
+2026-12-15 11:01:00,765 - INFO - stats_collection.py:89 - Using dataset with 64 entries for calibration
+2026-12-15 11:01:18,494 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Statistics Collector is done (completion time is 00:00:17.73)
+2026-12-15 11:01:19,348 - INFO - algorithm_base.py:152 - Starting Fix zp_comp Encoding
+2026-12-15 11:01:19,349 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Fix zp_comp Encoding is done (completion time is 00:00:00.00)
+2026-12-15 11:01:19,349 - INFO - algorithm_base.py:149 - Matmul Equalization skipped
+2026-12-15 11:01:19,349 - INFO - algorithm_base.py:152 - Starting MatmulDecomposeFix
+2026-12-15 11:01:19,349 - INFO - algorithm_base.py:168 - Model Optimization Algorithm MatmulDecomposeFix is done (completion time is 00:00:00.00)
+2026-12-15 11:01:27,139 - INFO - algorithm_base.py:149 - Finetune encoding skipped
+2026-12-15 11:01:27,148 - INFO - algorithm_base.py:152 - Starting Bias Correction
+2026-12-15 11:01:27,180 - INFO - block_by_block.py:325 - The algorithm Bias Correction will use up to 0.67 GB of storage space
+2026-12-15 11:01:27,180 - INFO - bias_correction_v2.py:66 - Using dataset with 64 entries for Bias Correction
+2026-12-15 11:03:06,891 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Bias Correction is done (completion time is 00:01:39.71)
+2026-12-15 11:03:06,905 - INFO - algorithm_base.py:149 - Adaround skipped
+2026-12-15 11:03:06,910 - INFO - algorithm_base.py:149 - Quantization-Aware Fine-Tuning skipped
+2026-12-15 11:03:12,550 - INFO - algorithm_base.py:152 - Starting Layer Noise Analysis
+2026-12-15 11:03:54,272 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Layer Noise Analysis is done (completion time is 00:00:41.72)
+2026-12-15 11:03:54,393 - INFO - quant_checker.py:125 - Output layers signal-to-noise ratio (SNR): measures the quantization noise (higher is better)
+2026-12-15 11:03:54,393 - INFO - quant_checker.py:130 - 	efficientnet_lite0/output_layer1 SNR:	8.737 dB
+2026-12-15 11:03:54,394 - INFO - quant_checker.py:171 - The calibration set seems to not be normalized, because the values range is [(-2.117904, 2.2489083), (-2.0357141, 2.4285715), (-1.8044444, 2.64)].
+Since the neural core works in 8-bit (between 0 to 255), a quantization will occur on the CPU of the runtime platform.
+Add a normalization layer to the model to offload the normalization to the neural core.
+Refer to the user guide Hailo Dataflow Compiler user guide / Model Optimization / Optimization Related Model Script Commands / model_modification_commands / normalization for details.
+2026-12-15 11:03:59,354 - IMPORTANT - sdk_backend.py:1145 - Model Optimization is done
+2026-12-15 11:03:59,917 - INFO - client_runner.py:1881 - Saved HAR to: /home/chabeli/Private/edgexbench/binaries/hailo-8/classification/efficientnet_lite0_quantized.har
+2026-12-15 11:03:59,948 - INFO - hailo_tools_runner.py:510 - To achieve optimal performance, set the compiler_optimization_level to "max" by adding performance_param(compiler_optimization_level=max) to the model script. Note that this may increase compilation time.
+2026-12-15 11:04:54,106 - INFO - parser.py:158 - Translation started on ONNX model ghostnet_100
+2026-12-15 11:04:54,165 - INFO - parser.py:193 - Restored ONNX model ghostnet_100 (completion time: 00:00:00.06)
+2026-12-15 11:04:54,353 - INFO - parser.py:216 - Extracted ONNXRuntime meta-data for Hailo model (completion time: 00:00:00.25)
+2026-12-15 11:04:55,108 - INFO - parser.py:367 - Start nodes mapped from original model: 'input': 'ghostnet_100/input_layer1'.
+2026-12-15 11:04:55,108 - INFO - parser.py:368 - End nodes mapped from original model: '/classifier/Gemm'.
+2026-12-15 11:04:55,235 - INFO - parser.py:289 - Translation completed on ONNX model ghostnet_100 (completion time: 00:00:01.13)
+2026-12-15 11:04:56,876 - INFO - client_runner.py:1881 - Saved HAR to: /home/chabeli/Private/edgexbench/binaries/hailo-8/classification/_work/ghostnet_100.har
+2026-12-15 11:04:57,152 - INFO - client_runner.py:504 - Loading model script commands to ghostnet_100 from string
+2026-12-15 11:04:57,977 - INFO - calib_set_generator.py:130 - Found model with 3 input channels, using real RGB images for calibration instead of sampling random data.
+2026-12-15 11:04:58,426 - IMPORTANT - sdk_backend.py:1133 - Starting Model Optimization
+2026-12-15 11:04:58,764 - WARNING - mo_config.py:194 - Reducing compression level to 0 because requested optimization level equal or less than 1
+2026-12-15 11:04:58,766 - INFO - mo_script_parser.py:91 - Model received quantization params from the hn
+2026-12-15 11:05:03,722 - INFO - algorithm_base.py:149 - MatmulDecompose skipped
+2026-12-15 11:05:03,892 - INFO - algorithm_base.py:152 - Starting Mixed Precision
+2026-12-15 11:05:07,505 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Mixed Precision is done (completion time is 00:00:03.61)
+2026-12-15 11:05:07,899 - INFO - algorithm_base.py:149 - LayerNorm Decomposition skipped
+2026-12-15 11:05:08,699 - INFO - algorithm_base.py:152 - Starting Statistics Collector
+2026-12-15 11:05:08,704 - INFO - stats_collection.py:89 - Using dataset with 64 entries for calibration
+2026-12-15 11:05:46,983 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Statistics Collector is done (completion time is 00:00:38.28)
+2026-12-15 11:05:50,496 - INFO - algorithm_base.py:152 - Starting Fix zp_comp Encoding
+2026-12-15 11:05:50,497 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Fix zp_comp Encoding is done (completion time is 00:00:00.00)
+2026-12-15 11:05:50,498 - INFO - algorithm_base.py:149 - Matmul Equalization skipped
+2026-12-15 11:05:50,498 - INFO - algorithm_base.py:152 - Starting MatmulDecomposeFix
+2026-12-15 11:05:50,498 - INFO - algorithm_base.py:168 - Model Optimization Algorithm MatmulDecomposeFix is done (completion time is 00:00:00.00)
+2026-12-15 11:06:11,764 - INFO - algorithm_base.py:149 - Finetune encoding skipped
+2026-12-15 11:06:11,769 - INFO - algorithm_base.py:152 - Starting Bias Correction
+2026-12-15 11:06:11,955 - INFO - block_by_block.py:325 - The algorithm Bias Correction will use up to 0.36 GB of storage space
+2026-12-15 11:06:11,956 - INFO - bias_correction_v2.py:66 - Using dataset with 64 entries for Bias Correction
+2026-12-15 11:09:34,489 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Bias Correction is done (completion time is 00:03:22.53)
+2026-12-15 11:09:34,523 - INFO - algorithm_base.py:149 - Adaround skipped
+2026-12-15 11:09:34,536 - INFO - algorithm_base.py:149 - Quantization-Aware Fine-Tuning skipped
+2026-12-15 11:09:52,055 - INFO - algorithm_base.py:152 - Starting Layer Noise Analysis
+2026-12-15 11:11:32,181 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Layer Noise Analysis is done (completion time is 00:01:40.12)
+2026-12-15 11:11:32,480 - INFO - quant_checker.py:125 - Output layers signal-to-noise ratio (SNR): measures the quantization noise (higher is better)
+2026-12-15 11:11:32,481 - INFO - quant_checker.py:130 - 	ghostnet_100/output_layer1 SNR:	28.09 dB
+2026-12-15 11:11:32,481 - INFO - quant_checker.py:171 - The calibration set seems to not be normalized, because the values range is [(-2.117904, 2.2489083), (-2.0357141, 2.4285715), (-1.8044444, 2.64)].
+Since the neural core works in 8-bit (between 0 to 255), a quantization will occur on the CPU of the runtime platform.
+Add a normalization layer to the model to offload the normalization to the neural core.
+Refer to the user guide Hailo Dataflow Compiler user guide / Model Optimization / Optimization Related Model Script Commands / model_modification_commands / normalization for details.
+2026-12-15 11:11:45,729 - IMPORTANT - sdk_backend.py:1145 - Model Optimization is done
+2026-12-15 11:11:46,987 - INFO - client_runner.py:1881 - Saved HAR to: /home/chabeli/Private/edgexbench/binaries/hailo-8/classification/ghostnet_100_quantized.har
+2026-12-15 11:11:47,059 - INFO - hailo_tools_runner.py:510 - To achieve optimal performance, set the compiler_optimization_level to "max" by adding performance_param(compiler_optimization_level=max) to the model script. Note that this may increase compilation time.
+2026-12-15 11:28:45,566 - INFO - parser.py:158 - Translation started on ONNX model ghostnetv2_100
+2026-12-15 11:28:45,638 - INFO - parser.py:193 - Restored ONNX model ghostnetv2_100 (completion time: 00:00:00.07)
+2026-12-15 11:28:45,890 - INFO - parser.py:216 - Extracted ONNXRuntime meta-data for Hailo model (completion time: 00:00:00.32)
+2026-12-15 11:28:47,178 - INFO - parser.py:367 - Start nodes mapped from original model: 'input': 'ghostnetv2_100/input_layer1'.
+2026-12-15 11:28:47,179 - INFO - parser.py:368 - End nodes mapped from original model: '/classifier/Gemm'.
+2026-12-15 11:28:47,377 - INFO - parser.py:289 - Translation completed on ONNX model ghostnetv2_100 (completion time: 00:00:01.81)
+2026-12-15 11:28:49,703 - INFO - client_runner.py:1881 - Saved HAR to: /home/chabeli/Private/edgexbench/binaries/hailo-8/classification/_work/ghostnetv2_100.har
+2026-12-15 11:28:50,242 - INFO - client_runner.py:504 - Loading model script commands to ghostnetv2_100 from string
+2026-12-15 11:28:51,413 - INFO - calib_set_generator.py:130 - Found model with 3 input channels, using real RGB images for calibration instead of sampling random data.
+2026-12-15 11:28:52,054 - IMPORTANT - sdk_backend.py:1133 - Starting Model Optimization
+2026-12-15 11:28:52,465 - WARNING - mo_config.py:194 - Reducing compression level to 0 because requested optimization level equal or less than 1
+2026-12-15 11:28:52,466 - INFO - mo_script_parser.py:91 - Model received quantization params from the hn
+2026-12-15 11:29:04,922 - INFO - algorithm_base.py:149 - MatmulDecompose skipped
+2026-12-15 11:29:05,180 - INFO - algorithm_base.py:152 - Starting Mixed Precision
+2026-12-15 11:29:06,523 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Mixed Precision is done (completion time is 00:00:01.34)
+2026-12-15 11:29:07,012 - INFO - algorithm_base.py:149 - LayerNorm Decomposition skipped
+2026-12-15 11:29:08,211 - INFO - algorithm_base.py:152 - Starting Statistics Collector
+2026-12-15 11:29:08,215 - INFO - stats_collection.py:89 - Using dataset with 64 entries for calibration
+2026-12-15 11:30:08,463 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Statistics Collector is done (completion time is 00:01:00.25)
+2026-12-15 11:30:16,368 - INFO - algorithm_base.py:152 - Starting Fix zp_comp Encoding
+2026-12-15 11:30:16,370 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Fix zp_comp Encoding is done (completion time is 00:00:00.00)
+2026-12-15 11:30:16,372 - INFO - algorithm_base.py:149 - Matmul Equalization skipped
+2026-12-15 11:30:16,372 - INFO - algorithm_base.py:152 - Starting MatmulDecomposeFix
+2026-12-15 11:30:16,373 - INFO - algorithm_base.py:168 - Model Optimization Algorithm MatmulDecomposeFix is done (completion time is 00:00:00.00)
+2026-12-15 11:30:48,006 - INFO - algorithm_base.py:149 - Finetune encoding skipped
+2026-12-15 11:30:48,013 - INFO - algorithm_base.py:152 - Starting Bias Correction
+2026-12-15 11:30:48,284 - INFO - block_by_block.py:325 - The algorithm Bias Correction will use up to 0.36 GB of storage space
+2026-12-15 11:30:48,284 - INFO - bias_correction_v2.py:66 - Using dataset with 64 entries for Bias Correction
+2026-12-15 11:36:43,246 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Bias Correction is done (completion time is 00:05:54.96)
+2026-12-15 11:36:43,308 - INFO - algorithm_base.py:149 - Adaround skipped
+2026-12-15 11:36:43,323 - INFO - algorithm_base.py:149 - Quantization-Aware Fine-Tuning skipped
+2026-12-15 11:37:08,583 - INFO - algorithm_base.py:152 - Starting Layer Noise Analysis
+2026-12-15 11:39:51,356 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Layer Noise Analysis is done (completion time is 00:02:42.77)
+2026-12-15 11:39:51,907 - INFO - quant_checker.py:125 - Output layers signal-to-noise ratio (SNR): measures the quantization noise (higher is better)
+2026-12-15 11:39:51,908 - INFO - quant_checker.py:130 - 	ghostnetv2_100/output_layer1 SNR:	28.55 dB
+2026-12-15 11:39:51,909 - INFO - quant_checker.py:171 - The calibration set seems to not be normalized, because the values range is [(-2.117904, 2.2489083), (-2.0357141, 2.4285715), (-1.8044444, 2.64)].
+Since the neural core works in 8-bit (between 0 to 255), a quantization will occur on the CPU of the runtime platform.
+Add a normalization layer to the model to offload the normalization to the neural core.
+Refer to the user guide Hailo Dataflow Compiler user guide / Model Optimization / Optimization Related Model Script Commands / model_modification_commands / normalization for details.
+2026-12-15 11:40:12,455 - IMPORTANT - sdk_backend.py:1145 - Model Optimization is done
+2026-12-15 11:40:14,441 - INFO - client_runner.py:1881 - Saved HAR to: /home/chabeli/Private/edgexbench/binaries/hailo-8/classification/ghostnetv2_100_quantized.har
+2026-12-15 11:40:14,568 - INFO - hailo_tools_runner.py:510 - To achieve optimal performance, set the compiler_optimization_level to "max" by adding performance_param(compiler_optimization_level=max) to the model script. Note that this may increase compilation time.
+2026-12-15 11:53:07,610 - INFO - parser.py:158 - Translation started on ONNX model ghostnetv3_100
+2026-12-15 11:53:07,747 - INFO - parser.py:193 - Restored ONNX model ghostnetv3_100 (completion time: 00:00:00.14)
+2026-12-15 11:53:08,198 - INFO - parser.py:216 - Extracted ONNXRuntime meta-data for Hailo model (completion time: 00:00:00.59)
+2026-12-15 11:53:12,989 - INFO - parser.py:367 - Start nodes mapped from original model: 'input': 'ghostnetv3_100/input_layer1'.
+2026-12-15 11:53:12,989 - INFO - parser.py:368 - End nodes mapped from original model: '/classifier/Gemm'.
+2026-12-15 11:53:13,866 - INFO - parser.py:289 - Translation completed on ONNX model ghostnetv3_100 (completion time: 00:00:06.26)
+2026-12-15 11:53:32,857 - INFO - client_runner.py:1881 - Saved HAR to: /home/chabeli/Private/edgexbench/binaries/hailo-8/classification/_work/ghostnetv3_100.har
+2026-12-15 11:53:33,083 - INFO - client_runner.py:504 - Loading model script commands to ghostnetv3_100 from string
+2026-12-15 11:53:35,887 - INFO - calib_set_generator.py:130 - Found model with 3 input channels, using real RGB images for calibration instead of sampling random data.
+2026-12-15 11:53:37,907 - IMPORTANT - sdk_backend.py:1133 - Starting Model Optimization
+2026-12-15 11:53:38,592 - WARNING - mo_config.py:194 - Reducing compression level to 0 because requested optimization level equal or less than 1
+2026-12-15 11:53:38,594 - INFO - mo_script_parser.py:91 - Model received quantization params from the hn
+2026-12-15 11:54:04,244 - INFO - algorithm_base.py:149 - MatmulDecompose skipped
+2026-12-15 11:54:04,945 - INFO - algorithm_base.py:152 - Starting Mixed Precision
+2026-12-15 11:54:10,994 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Mixed Precision is done (completion time is 00:00:06.04)
+2026-12-15 11:54:17,431 - INFO - algorithm_base.py:149 - LayerNorm Decomposition skipped
+2026-12-15 11:54:22,509 - INFO - algorithm_base.py:152 - Starting Statistics Collector
+2026-12-15 11:54:22,517 - INFO - stats_collection.py:89 - Using dataset with 64 entries for calibration
+2026-12-15 11:56:54,400 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Statistics Collector is done (completion time is 00:02:31.88)
+2026-12-15 11:57:06,917 - INFO - algorithm_base.py:152 - Starting Fix zp_comp Encoding
+2026-12-15 11:57:06,920 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Fix zp_comp Encoding is done (completion time is 00:00:00.00)
+2026-12-15 11:57:06,921 - INFO - algorithm_base.py:149 - Matmul Equalization skipped
+2026-12-15 11:57:06,922 - INFO - algorithm_base.py:152 - Starting MatmulDecomposeFix
+2026-12-15 11:57:06,923 - INFO - algorithm_base.py:168 - Model Optimization Algorithm MatmulDecomposeFix is done (completion time is 00:00:00.00)
+2026-12-15 11:58:19,210 - INFO - algorithm_base.py:149 - Finetune encoding skipped
+2026-12-15 11:58:19,221 - INFO - algorithm_base.py:152 - Starting Bias Correction
+2026-12-15 11:58:20,332 - INFO - block_by_block.py:325 - The algorithm Bias Correction will use up to 0.75 GB of storage space
+2026-12-15 11:58:20,332 - INFO - bias_correction_v2.py:66 - Using dataset with 64 entries for Bias Correction
+2026-12-15 12:17:42,179 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Bias Correction is done (completion time is 00:19:21.85)
+2026-12-15 12:17:42,230 - INFO - algorithm_base.py:149 - Adaround skipped
+2026-12-15 12:17:42,266 - INFO - algorithm_base.py:149 - Quantization-Aware Fine-Tuning skipped
+2026-12-15 12:18:32,184 - INFO - algorithm_base.py:152 - Starting Layer Noise Analysis
+2026-12-15 12:23:54,918 - WARNING - __init__.py:56 - Cannot use graphviz, so no visualizations will be created
+2026-12-15 12:24:00,075 - INFO - parser.py:158 - Translation started on ONNX model ghostnetv3_100
+2026-12-15 12:24:00,188 - INFO - parser.py:193 - Restored ONNX model ghostnetv3_100 (completion time: 00:00:00.11)
+2026-12-15 12:24:00,671 - INFO - parser.py:216 - Extracted ONNXRuntime meta-data for Hailo model (completion time: 00:00:00.60)
+2026-12-15 12:24:05,346 - INFO - parser.py:367 - Start nodes mapped from original model: 'input': 'ghostnetv3_100/input_layer1'.
+2026-12-15 12:24:05,346 - INFO - parser.py:368 - End nodes mapped from original model: '/classifier/Gemm'.
+2026-12-15 12:24:06,097 - INFO - parser.py:289 - Translation completed on ONNX model ghostnetv3_100 (completion time: 00:00:06.02)
+2026-12-15 12:24:11,838 - INFO - client_runner.py:1881 - Saved HAR to: /home/chabeli/Private/edgexbench/binaries/hailo-8/classification/_work/ghostnetv3_100.har
+2026-12-15 12:24:12,104 - INFO - client_runner.py:504 - Loading model script commands to ghostnetv3_100 from string
+2026-12-15 12:24:14,876 - INFO - calib_set_generator.py:130 - Found model with 3 input channels, using real RGB images for calibration instead of sampling random data.
+2026-12-15 12:24:16,820 - IMPORTANT - sdk_backend.py:1133 - Starting Model Optimization
+2026-12-15 12:24:17,603 - WARNING - mo_config.py:194 - Reducing compression level to 0 because requested optimization level equal or less than 1
+2026-12-15 12:24:17,605 - INFO - mo_script_parser.py:91 - Model received quantization params from the hn
+2026-12-15 12:24:39,271 - INFO - algorithm_base.py:149 - MatmulDecompose skipped
+2026-12-15 12:24:39,969 - INFO - algorithm_base.py:152 - Starting Mixed Precision
+2026-12-15 12:24:44,520 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Mixed Precision is done (completion time is 00:00:04.54)
+2026-12-15 12:24:51,570 - INFO - algorithm_base.py:149 - LayerNorm Decomposition skipped
+2026-12-15 12:24:56,540 - INFO - algorithm_base.py:152 - Starting Statistics Collector
+2026-12-15 12:24:56,550 - INFO - stats_collection.py:89 - Using dataset with 64 entries for calibration
+2026-12-15 12:27:20,080 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Statistics Collector is done (completion time is 00:02:23.53)
+2026-12-15 12:27:32,484 - INFO - algorithm_base.py:152 - Starting Fix zp_comp Encoding
+2026-12-15 12:27:32,487 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Fix zp_comp Encoding is done (completion time is 00:00:00.00)
+2026-12-15 12:27:32,489 - INFO - algorithm_base.py:149 - Matmul Equalization skipped
+2026-12-15 12:27:32,490 - INFO - algorithm_base.py:152 - Starting MatmulDecomposeFix
+2026-12-15 12:27:32,490 - INFO - algorithm_base.py:168 - Model Optimization Algorithm MatmulDecomposeFix is done (completion time is 00:00:00.00)
+2026-12-15 12:28:41,256 - INFO - algorithm_base.py:149 - Finetune encoding skipped
+2026-12-15 12:28:41,267 - INFO - algorithm_base.py:152 - Starting Bias Correction
+2026-12-15 12:28:42,382 - INFO - block_by_block.py:325 - The algorithm Bias Correction will use up to 0.75 GB of storage space
+2026-12-15 12:28:42,382 - INFO - bias_correction_v2.py:66 - Using dataset with 64 entries for Bias Correction
+2026-12-15 12:49:03,288 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Bias Correction is done (completion time is 00:20:20.91)
+2026-12-15 12:49:03,343 - INFO - algorithm_base.py:149 - Adaround skipped
+2026-12-15 12:49:03,370 - INFO - algorithm_base.py:149 - Quantization-Aware Fine-Tuning skipped
+2026-12-15 12:49:54,422 - INFO - algorithm_base.py:152 - Starting Layer Noise Analysis
+2026-12-15 12:56:39,175 - INFO - algorithm_base.py:168 - Model Optimization Algorithm Layer Noise Analysis is done (completion time is 00:06:44.74)
+2026-12-15 12:56:41,264 - INFO - quant_checker.py:125 - Output layers signal-to-noise ratio (SNR): measures the quantization noise (higher is better)
+2026-12-15 12:56:41,265 - INFO - quant_checker.py:130 - 	ghostnetv3_100/output_layer1 SNR:	23.57 dB
+2026-12-15 12:56:41,271 - INFO - quant_checker.py:171 - The calibration set seems to not be normalized, because the values range is [(-2.117904, 2.2489083), (-2.0357141, 2.4285715), (-1.8044444, 2.64)].
+Since the neural core works in 8-bit (between 0 to 255), a quantization will occur on the CPU of the runtime platform.
+Add a normalization layer to the model to offload the normalization to the neural core.
+Refer to the user guide Hailo Dataflow Compiler user guide / Model Optimization / Optimization Related Model Script Commands / model_modification_commands / normalization for details.
+2026-12-15 12:57:35,217 - IMPORTANT - sdk_backend.py:1145 - Model Optimization is done
+2026-12-15 12:57:42,658 - INFO - client_runner.py:1881 - Saved HAR to: /home/chabeli/Private/edgexbench/binaries/hailo-8/classification/ghostnetv3_100_quantized.har
+2026-12-15 12:57:43,313 - INFO - hailo_tools_runner.py:510 - To achieve optimal performance, set the compiler_optimization_level to "max" by adding performance_param(compiler_optimization_level=max) to the model script. Note that this may increase compilation time.

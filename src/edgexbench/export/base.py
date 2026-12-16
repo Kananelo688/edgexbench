@@ -37,6 +37,11 @@ ONNX2TF_SAMPLE_COUNT: int = 20
 ONNX2TF_SAMPLE_SHAPE: tuple[int, int, int, int] = (ONNX2TF_SAMPLE_COUNT, 128, 128, 3)
 ONNX2TF_SAMPLE_NAME: str = (f"calibration_image_sample_data_{ONNX2TF_SAMPLE_COUNT}x128x128x3_float32.npy")
 
+# Characters of an exception message retained in the ledger. A compiler's reason for refusing a
+# model is the finding, so the ledger must be readable on its own rather than as a pointer into
+# logs/: these artefacts are reported, not merely debugged.
+ERROR_CHARS: int = 2000
+
 class ExportError(RuntimeError):
     """Raised when a conversion step fails or its toolchain is unusable."""
 
@@ -65,6 +70,10 @@ def have_module(name: str) -> bool:
 
     Probing rather than importing keeps a target's heavy dependencies out of the process when a
     different target is being run.
+
+    NOTE: A package that is installed but broken - a binary extension built against a different
+    NumPy or protobuf, say - passes this check and then fails mid-conversion. Use this only for
+    dependencies whose import cannot fail; for anything load-bearing use import_or_none.
 
     Args:
         name: Fully qualified module name.
@@ -143,8 +152,12 @@ class CommandResult:
         """
         return self.returncode == 0
 
-    def tail(self, chars: int = 400) -> str:
+    def tail(self, chars: int = 1500) -> str:
         """Return the end of the transcript, for an error message.
+
+        The end, not the beginning: a compiler announces its version first and its reason for
+        refusing a model last, so a transcript truncated from the front discards the finding
+        and keeps the banner.
 
         Args:
             chars: Maximum characters to return.
@@ -240,6 +253,9 @@ class ExportContext:
         calibration_meta: Provenance of the calibration set.
         paths: Resolved project layout.
         options: Target-specific command-line options.
+        measurements: Observations accumulated as conversion proceeds. The driver merges these
+            into the results row whether or not a later stage fails, so a model a compiler
+            refuses still carries the characterisation of the graph that was built for it.
     """
 
     model: str
@@ -254,6 +270,7 @@ class ExportContext:
     calibration_meta: dict[str, Any]
     paths: Paths
     options: dict[str, Any] = field(default_factory=dict)
+    measurements: dict[str, Any] = field(default_factory=dict)
 
     def log_path(self, stage: str) -> Path:
         """Resolve the transcript path for one conversion stage.
@@ -289,6 +306,21 @@ class ExportContext:
             The option value.
         """
         return self.options.get(key, default)
+
+    def measure(self, **values: Any) -> None:
+        """Record observations that must survive a later failure.
+
+        A target calls this as soon as a quantity is known rather than returning it at the end,
+        because the end is not reached when a compiler refuses the model, and the quantity is
+        still a result.
+
+        Args:
+            **values: Column names and values for the results row.
+
+        Returns:
+            None.
+        """
+        self.measurements.update(values)
 
 
 # -----------------------------------------------------------------------------------------
@@ -396,6 +428,26 @@ def make_store(paths: Paths, target: str, task: str) -> ResultsStore:
                                       epochs_name="export_stages.csv"))
 
 
+def abbreviate(text: str, limit: int = 400, head: int = 80) -> str:
+    """Shorten a message while keeping both ends.
+
+    A compiler message opens with its version banner and closes with its reason, so neither a
+    leading nor a trailing slice alone is readable. Keeping both ends preserves which tool
+    spoke and what it objected to.
+
+    Args:
+        text: Message to shorten.
+        limit: Length above which the message is abbreviated.
+        head: Characters retained from the start.
+
+    Returns:
+        The message, or a head and tail joined by an ellipsis marker.
+    """
+    if len(text) <= limit:
+        return text
+    return f"{text[:head]} […] {text[-(limit - head):]}"
+
+
 def run_export(target: ExportTarget, models: Sequence[Path], paths: Paths, task: str,
                calibration: np.ndarray | None, calibration_meta: dict[str, Any],
                options: dict[str, Any], *, force: Sequence[str] = (),
@@ -473,17 +525,26 @@ def run_export(target: ExportTarget, models: Sequence[Path], paths: Paths, task:
             row["artifact_mb"] = round(artifact.stat().st_size / 2 ** 20, 3)
             print(f"      built {artifact.name}  ({row['artifact_mb']} MB)")
         except Exception as exc:
-            row["error"] = f"{type(exc).__name__}: {exc}"[:600]
-            print(f"      FAILED: {row['error'][:220]}")
+            row["error"] = f"{type(exc).__name__}: {exc}"[:ERROR_CHARS]
+            print(f"      FAILED: {abbreviate(row['error'], limit=600)}")
             if not isinstance(exc, ExportError):
                 traceback.print_exc()
             # A partial artefact would be reported as built by the next run's skip rule.
             if artifact.exists():
                 artifact.unlink()
+
+        # Measurements taken before the failure point are evidence, not debris: a model the
+        # compiler refuses still converted to a quantised graph whose tensor census belongs in
+        # the ledger. setdefault lets a completed export's own return value take precedence.
+        for key, value in ctx.measurements.items():
+            row.setdefault(key, value)
+
         row["build_seconds"] = round(time.perf_counter() - started, 1)
         row.update(host_info())
         rows.append(row)
 
+        # Written for failures too. The sidecar names the toolchain and calibration set that
+        # produced the refusal, without which the refusal cannot be reproduced or cited.
         sidecar = {**row, "onnx_meta": onnx_meta, "calibration": calibration_meta,
                    "toolchain": options.get("_toolchain", {})}
         atomic_write_text(artifact.with_suffix(".json"),
@@ -517,7 +578,7 @@ def summarise(rows: Sequence[Mapping[str, Any]], target: ExportTarget, paths: Pa
     bad = [r for r in rows if r["status"] != STATUS_COMPLETED]
     print(f"[{target.name}] built {len(good)}/{len(rows)}   failed: {len(bad)}")
     for r in bad:
-        print(f"  FAILED  {r['model']}: {r['error'][:200]}")
+        print(f"  FAILED  {r['model']}: {abbreviate(r['error'])}")
     for r in good:
         if r.get("warning"):
             print(f"  WARN    {r['model']}: {r['warning']}")
