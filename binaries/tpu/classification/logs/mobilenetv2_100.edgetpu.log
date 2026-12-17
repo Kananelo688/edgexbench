@@ -1,11 +1,11 @@
 $ edgetpu_compiler -s -o /home/chabeli/Private/edgexbench/binaries/tpu/classification /home/chabeli/Private/edgexbench/binaries/tpu/classification/mobilenetv2_100_int8.tflite
-# exit=0  seconds=0.7  host=Vivobook
-# 2026-12-15 10:42:38
+# exit=0  seconds=1.3  host=Vivobook
+# 2026-12-17 08:19:23
 
 Edge TPU Compiler version 16.0.384591198
 Started a compilation timeout timer of 180 seconds.
 
-Model compiled successfully in 677 ms.
+Model compiled successfully in 1215 ms.
 
 Input model: /home/chabeli/Private/edgexbench/binaries/tpu/classification/mobilenetv2_100_int8.tflite
 Input size: 2.70MiB
@@ -20,11 +20,11 @@ Operation log: /home/chabeli/Private/edgexbench/binaries/tpu/classification/mobi
 
 Operator                       Count      Status
 
-FULLY_CONNECTED                1          Mapped to Edge TPU
-CONV_2D                        35         Mapped to Edge TPU
-DEPTHWISE_CONV_2D              17         Mapped to Edge TPU
 MEAN                           1          Mapped to Edge TPU
 PAD                            5          Mapped to Edge TPU
 ADD                            10         Mapped to Edge TPU
+FULLY_CONNECTED                1          Mapped to Edge TPU
+CONV_2D                        35         Mapped to Edge TPU
+DEPTHWISE_CONV_2D              17         Mapped to Edge TPU
 Compilation child process completed within timeout period.
 Compilation succeeded! 

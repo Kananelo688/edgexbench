@@ -25,12 +25,12 @@
   "unsupported_notes": null,
   "artifact": "binaries/tpu/classification/efficientnet_lite0_edgetpu.tflite",
   "artifact_mb": 4.376,
-  "build_seconds": 33.5,
+  "build_seconds": 72.2,
   "host": "Vivobook",
   "machine": "x86_64",
   "system": "Linux 7.0.0-48-generic",
-  "python": "3.11.17",
-  "built_at": "2026-12-15 10:41:21",
+  "python": "3.12.16",
+  "built_at": "2026-12-17 08:17:23",
   "onnx_meta": {
     "model": "efficientnet_lite0",
     "status": "completed",
@@ -393,8 +393,10 @@
   },
   "toolchain": {
     "tensorflow": "2.19.0",
-    "onnx2tf": "unknown",
+    "onnx2tf": "1.28.8",
+    "onnx2tf_cli": "/home/chabeli/venvs/edgex-tpu/bin/onnx2tf",
     "numpy": "2.1.3",
-    "edgetpu_compiler": "/home/chabeli/.local/bin/edgetpu_compiler"
+    "edgetpu_compiler": "/home/chabeli/.local/bin/edgetpu_compiler",
+    "stages_run": "all"
   }
 }

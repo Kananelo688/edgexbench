@@ -1,12 +1,14 @@
 {
   "target": "tpu",
   "task": "classification",
-  "run_at": "2026-12-15 18:06:15",
+  "run_at": "2026-12-17 08:25:59",
   "toolchain": {
     "tensorflow": "2.19.0",
-    "onnx2tf": "unknown",
+    "onnx2tf": "1.28.8",
+    "onnx2tf_cli": "/home/chabeli/venvs/edgex-tpu/bin/onnx2tf",
     "numpy": "2.1.3",
-    "edgetpu_compiler": "/home/chabeli/.local/bin/edgetpu_compiler"
+    "edgetpu_compiler": "/home/chabeli/.local/bin/edgetpu_compiler",
+    "stages_run": "all"
   },
   "calibration": {
     "task": "classification",
@@ -290,8 +292,9 @@
     "target": "tpu",
     "task": "classification",
     "only": "None",
-    "force": "['efficientnet_b0']",
+    "force": "[]",
     "force_all": "False",
+    "stop": "None",
     "opset": "13",
     "batch": "1",
     "res": "None",
@@ -306,20 +309,22 @@
     "hw_arch": "hailo8",
     "precision": "int8",
     "workspace_mb": "2048",
-    "keep_intermediate": "True",
+    "keep_intermediate": "False",
     "debug": "False",
     "dry_run": "False"
   },
-  "models_built": [],
+  "models_built": [
+    "efficientnet_lite0",
+    "mobilenetv1_100",
+    "mobilenetv2_100",
+    "mobilenetv4_conv_small",
+    "squeezenet1_1"
+  ],
+  "models_stopped": {},
   "models_failed": {
     "efficientnet_b0": "ExportError: edgetpu_compiler exited 1.  Tail: Edge TPU Compiler version 16.0.384591198\nStarted a compilation timeout timer of 180 seconds.\nCompilation child process completed within timeout period.\nCompilation failed!",
-    "ghostnet_100": "ExportError: onnx2tf failed (exit 1); see ghostnet_100.onnx2tf.log. Tail: holder, Placeholder_1)' with input shapes: [1,16,112,16], [1,112,112,16].\n\nCall arguments received by layer \"tf.math.add_12\" (type TFOpLambda):\n  \u2022 x=tf.Tensor(shape=(1, 16, 112, 16), dtype=float32)\n  \u2022 y=tf.Tensor(shape=(1, 112, 112, 16), dtype=float32)\n  \u2022 name='wa/blocks/blocks.0/blocks.0.0/Add'",
-    "ghostnetv2_100": "ExportError: onnx2tf failed (exit 1); see ghostnetv2_100.onnx2tf.log. Tail: holder, Placeholder_1)' with input shapes: [1,16,112,16], [1,112,112,16].\n\nCall arguments received by layer \"tf.math.add_12\" (type TFOpLambda):\n  \u2022 x=tf.Tensor(shape=(1, 16, 112, 16), dtype=float32)\n  \u2022 y=tf.Tensor(shape=(1, 112, 112, 16), dtype=float32)\n  \u2022 name='wa/blocks/blocks.0/blocks.0.0/Add'",
-    "ghostnetv3_100": "ExportError: onnx2tf failed (exit 1); see ghostnetv3_100.onnx2tf.log. Tail: ents received by layer \"tf.compat.v1.image.resize_nearest_neighbor_1\" (type TFOpLambda):\n  \u2022 images=tf.Tensor(shape=(1, 28, 28, 72), dtype=float32)\n  \u2022 size=tf.Tensor(shape=(1,), dtype=int32)\n  \u2022 align_corners=False\n  \u2022 name='wa/blocks/blocks.3/blocks.3.0/ghost1/Resize'\n  \u2022 half_pixel_centers=False",
-    "mobilenetv3_large_100": "ExportError: edgetpu_compiler exited 1.  Tail: Edge TPU Compiler version 16.0.384591198\nERROR: Op builtin_code out of range: 152. Are you using old TFLite binary with newer model?\nERROR: Registration failed.\n\nInvalid model: /home/chabeli/Private/edgexbench/binaries/tpu/classification/mobilenetv3_large_100_int8.tflite\nModel could not be parsed",
-    "mobilenetv3_small_100": "ExportError: edgetpu_compiler exited 1.  Tail: Edge TPU Compiler version 16.0.384591198\nERROR: Op builtin_code out of range: 152. Are you using old TFLite binary with newer model?\nERROR: Registration failed.\n\nInvalid model: /home/chabeli/Private/edgexbench/binaries/tpu/classification/mobilenetv3_small_100_int8.tflite\nModel could not be parsed",
-    "mobilenetv4_hybrid_medium": "ExportError: onnx2tf failed (exit 1); see mobilenetv4_hybrid_medium.onnx2tf.log. Tail: ceholder, Placeholder_1)' with input shapes: [1,4,196,64], [1,1,1,4].\n\nCall arguments received by layer \"tf.math.multiply_33\" (type TFOpLambda):\n  \u2022 x=tf.Tensor(shape=(1, 4, 196, 64), dtype=float32)\n  \u2022 y=tf.Tensor(shape=(1, 1, 1, 4), dtype=float32)\n  \u2022 name='wa/blocks/blocks.2/blocks.2.4/attn/Mul'",
-    "shufflenet_v2_x1_0": "ExportError: onnx2tf failed (exit 1); see shufflenet_v2_x1_0.onnx2tf.log. Tail: d by layer 'tf.nn.convolution_11' (type TFOpLambda):\n      \u2022 input=tf.Tensor(shape=(0, 58, 0, 0), dtype=float32)\n      \u2022 filters=tf.Tensor(shape=(1, 1, 58, 58), dtype=float32)\n      \u2022 strides=['1', '1']\n      \u2022 padding='VALID'\n      \u2022 data_format=None\n      \u2022 dilations=['1', '1']\n      \u2022 name=None",
+    "mobilenetv4_hybrid_medium": "ExportError: edgetpu_compiler exited 1.  Tail: ensor<1x4x196x64x!quant.uniform<i8:f32, 0.0088949194177985191:-22>>\nloc(\"main\"): error: dwl-check-illegal-ops failed: found illegal ops in func main: tfl.batch_matmul\nERROR: Restored original execution plan after delegate application failure.\nCompilation failed: Internal error.\nCompilation failed!",
+    "shufflenet_v2_x1_0": "ExportError: edgetpu_compiler exited 1.  Tail: pcode 'CONV_2D' version '6'. An older version of this builtin might be supported. Are you using an old TFLite binary with a newer model?\n\nERROR: Registration failed.\n\nInvalid model: /home/chabeli/Private/edgexbench/binaries/tpu/classification/shufflenet_v2_x1_0_int8.tflite\nModel could not be parsed",
     "shufflenetv1_1_0x_g3": "ExportError: edgetpu_compiler exited 1.  Tail: ode 'CONV_2D' version '6'. An older version of this builtin might be supported. Are you using an old TFLite binary with a newer model?\n\nERROR: Registration failed.\n\nInvalid model: /home/chabeli/Private/edgexbench/binaries/tpu/classification/shufflenetv1_1_0x_g3_int8.tflite\nModel could not be parsed",
     "squeezenet1_0": "ExportError: edgetpu_compiler exited 1.  Tail: Edge TPU Compiler version 16.0.384591198\nStarted a compilation timeout timer of 180 seconds.\nCompilation child process completed within timeout period.\nCompilation failed!"
   }

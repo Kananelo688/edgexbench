@@ -1,0 +1,43 @@
+$ edgetpu_compiler -s -o /home/chabeli/Private/edgexbench/binaries/tpu/classification /home/chabeli/Private/edgexbench/binaries/tpu/classification/mobilenetv4_hybrid_medium_int8.tflite
+# exit=1  seconds=0.7  host=Vivobook
+# 2026-12-17 08:21:56
+
+Edge TPU Compiler version 16.0.384591198
+Started a compilation timeout timer of 180 seconds.
+Compilation child process completed within timeout period.
+loc("model_120/tf.linalg.matmul_21/MatMul;;model_120/tf.math.multiply_75/Mul;model_120/tf.math.multiply_77/Mul"): error: 'tfl.batch_matmul' op is not supported on DarwiNN. See the operation detail:
+	%473 = "tfl.batch_matmul"(%467, %472) {adj_x = true, adj_y = true} : (tensor<1x4x64x49x!quant.uniform<i8:f32, 0.017342643812298775:9>>, tensor<1x1x49x64x!quant.uniform<i8:f32, 0.017489355057477951:13>>) -> tensor<1x4x49x49x!quant.uniform<i8:f32, 0.11686152219772339:28>>
+loc("model_120/tf.linalg.matmul_17/MatMul;;model_120/tf.math.multiply_65/Mul;model_120/tf.math.multiply_67/Mul"): error: 'tfl.batch_matmul' op is not supported on DarwiNN. See the operation detail:
+	%446 = "tfl.batch_matmul"(%440, %445) {adj_x = true, adj_y = true} : (tensor<1x4x64x49x!quant.uniform<i8:f32, 0.015628445893526077:-1>>, tensor<1x1x49x64x!quant.uniform<i8:f32, 0.018541885539889336:12>>) -> tensor<1x4x49x49x!quant.uniform<i8:f32, 0.17181698977947235:38>>
+loc("model_120/tf.linalg.matmul_7/MatMul"): error: 'tfl.batch_matmul' op is not supported on DarwiNN. See the operation detail:
+	%328 = "tfl.batch_matmul"(%327, %321) {adj_x = false, adj_y = false} : (tensor<1x4x196x49x!quant.uniform<i8:f32, 3.906250e-03:-128>>, tensor<1x1x49x64x!quant.uniform<i8:f32, 0.0094699868932366371:-7>>) -> tensor<1x4x196x64x!quant.uniform<i8:f32, 0.0092583056539297104:-7>>
+loc("model_120/tf.linalg.matmul_23/MatMul"): error: 'tfl.batch_matmul' op is not supported on DarwiNN. See the operation detail:
+	%480 = "tfl.batch_matmul"(%474, %479) {adj_x = false, adj_y = false} : (tensor<1x4x49x49x!quant.uniform<i8:f32, 3.906250e-03:-128>>, tensor<1x1x49x64x!quant.uniform<i8:f32, 0.038432300090789795:-10>>) -> tensor<1x4x49x64x!quant.uniform<i8:f32, 0.037996679544448853:-11>>
+loc("model_120/tf.linalg.matmul_31/MatMul"): error: 'tfl.batch_matmul' op is not supported on DarwiNN. See the operation detail:
+	%535 = "tfl.batch_matmul"(%529, %534) {adj_x = false, adj_y = false} : (tensor<1x4x49x49x!quant.uniform<i8:f32, 3.906250e-03:-128>>, tensor<1x1x49x64x!quant.uniform<i8:f32, 0.047527343034744263:2>>) -> tensor<1x4x49x64x!quant.uniform<i8:f32, 0.037701476365327835:8>>
+loc("model_120/tf.linalg.matmul_5/MatMul;;model_120/tf.math.multiply_21/Mul;model_120/tf.math.multiply_23/Mul"): error: 'tfl.batch_matmul' op is not supported on DarwiNN. See the operation detail:
+	%326 = "tfl.batch_matmul"(%325, %315) {adj_x = true, adj_y = true} : (tensor<1x4x64x196x!quant.uniform<i8:f32, 0.055271100252866745:-6>>, tensor<1x1x49x64x!quant.uniform<i8:f32, 0.049902789294719696:1>>) -> tensor<1x4x196x49x!quant.uniform<i8:f32, 3.4753096103668213:60>>
+loc("model_120/tf.linalg.matmul_27/MatMul"): error: 'tfl.batch_matmul' op is not supported on DarwiNN. See the operation detail:
+	%508 = "tfl.batch_matmul"(%502, %507) {adj_x = false, adj_y = false} : (tensor<1x4x49x49x!quant.uniform<i8:f32, 3.906250e-03:-128>>, tensor<1x1x49x64x!quant.uniform<i8:f32, 0.055119715631008148:7>>) -> tensor<1x4x49x64x!quant.uniform<i8:f32, 0.040576964616775513:-2>>
+loc("model_120/tf.linalg.matmul_1/MatMul;;model_120/tf.math.multiply_11/Mul;model_120/tf.math.multiply_13/Mul"): error: 'tfl.batch_matmul' op is not supported on DarwiNN. See the operation detail:
+	%294 = "tfl.batch_matmul"(%293, %283) {adj_x = true, adj_y = true} : (tensor<1x4x64x196x!quant.uniform<i8:f32, 0.051872290670871735:-5>>, tensor<1x1x49x64x!quant.uniform<i8:f32, 0.042009763419628143:-1>>) -> tensor<1x4x196x49x!quant.uniform<i8:f32, 2.8766858577728271:-4>>
+loc("model_120/tf.linalg.matmul_13/MatMul;;model_120/tf.math.multiply_41/Mul;model_120/tf.math.multiply_43/Mul"): error: 'tfl.batch_matmul' op is not supported on DarwiNN. See the operation detail:
+	%389 = "tfl.batch_matmul"(%388, %378) {adj_x = true, adj_y = true} : (tensor<1x4x64x196x!quant.uniform<i8:f32, 0.046024210751056671:-4>>, tensor<1x1x49x64x!quant.uniform<i8:f32, 0.038319747895002365:5>>) -> tensor<1x4x196x49x!quant.uniform<i8:f32, 1.3376193046569824:-30>>
+loc("model_120/tf.linalg.matmul_15/MatMul"): error: 'tfl.batch_matmul' op is not supported on DarwiNN. See the operation detail:
+	%391 = "tfl.batch_matmul"(%390, %384) {adj_x = false, adj_y = false} : (tensor<1x4x196x49x!quant.uniform<i8:f32, 3.906250e-03:-128>>, tensor<1x1x49x64x!quant.uniform<i8:f32, 0.014663718640804291:-3>>) -> tensor<1x4x196x64x!quant.uniform<i8:f32, 0.014663713984191418:-3>>
+loc("model_120/tf.linalg.matmul_29/MatMul;;model_120/tf.math.multiply_95/Mul;model_120/tf.math.multiply_97/Mul"): error: 'tfl.batch_matmul' op is not supported on DarwiNN. See the operation detail:
+	%528 = "tfl.batch_matmul"(%522, %527) {adj_x = true, adj_y = true} : (tensor<1x4x64x49x!quant.uniform<i8:f32, 0.027249680832028389:7>>, tensor<1x1x49x64x!quant.uniform<i8:f32, 0.020199663937091827:16>>) -> tensor<1x4x49x49x!quant.uniform<i8:f32, 0.14489999413490295:51>>
+loc("model_120/tf.linalg.matmul_11/MatMul"): error: 'tfl.batch_matmul' op is not supported on DarwiNN. See the operation detail:
+	%359 = "tfl.batch_matmul"(%358, %352) {adj_x = false, adj_y = false} : (tensor<1x4x196x49x!quant.uniform<i8:f32, 3.906250e-03:-128>>, tensor<1x1x49x64x!quant.uniform<i8:f32, 0.014902803115546703:27>>) -> tensor<1x4x196x64x!quant.uniform<i8:f32, 0.014688393101096153:27>>
+loc("model_120/tf.linalg.matmul_25/MatMul;;model_120/tf.math.multiply_85/Mul;model_120/tf.math.multiply_87/Mul"): error: 'tfl.batch_matmul' op is not supported on DarwiNN. See the operation detail:
+	%501 = "tfl.batch_matmul"(%495, %500) {adj_x = true, adj_y = true} : (tensor<1x4x64x49x!quant.uniform<i8:f32, 0.016461417078971863:-1>>, tensor<1x1x49x64x!quant.uniform<i8:f32, 0.019371926784515381:6>>) -> tensor<1x4x49x49x!quant.uniform<i8:f32, 0.14838065207004547:-11>>
+loc("model_120/tf.linalg.matmul_19/MatMul"): error: 'tfl.batch_matmul' op is not supported on DarwiNN. See the operation detail:
+	%453 = "tfl.batch_matmul"(%447, %452) {adj_x = false, adj_y = false} : (tensor<1x4x49x49x!quant.uniform<i8:f32, 3.906250e-03:-128>>, tensor<1x1x49x64x!quant.uniform<i8:f32, 0.036009266972541809:-10>>) -> tensor<1x4x49x64x!quant.uniform<i8:f32, 0.030052687972784042:12>>
+loc("model_120/tf.linalg.matmul_9/MatMul;;model_120/tf.math.multiply_31/Mul;model_120/tf.math.multiply_33/Mul"): error: 'tfl.batch_matmul' op is not supported on DarwiNN. See the operation detail:
+	%357 = "tfl.batch_matmul"(%356, %346) {adj_x = true, adj_y = true} : (tensor<1x4x64x196x!quant.uniform<i8:f32, 0.056787773966789246:5>>, tensor<1x1x49x64x!quant.uniform<i8:f32, 0.045104343444108963>>) -> tensor<1x4x196x49x!quant.uniform<i8:f32, 2.6037154197692871:-51>>
+loc("model_120/tf.linalg.matmul_3/MatMul"): error: 'tfl.batch_matmul' op is not supported on DarwiNN. See the operation detail:
+	%296 = "tfl.batch_matmul"(%295, %289) {adj_x = false, adj_y = false} : (tensor<1x4x196x49x!quant.uniform<i8:f32, 3.906250e-03:-128>>, tensor<1x1x49x64x!quant.uniform<i8:f32, 0.0091093210503458977:-18>>) -> tensor<1x4x196x64x!quant.uniform<i8:f32, 0.0088949194177985191:-22>>
+loc("main"): error: dwl-check-illegal-ops failed: found illegal ops in func main: tfl.batch_matmul
+ERROR: Restored original execution plan after delegate application failure.
+Compilation failed: Internal error.
+Compilation failed! 

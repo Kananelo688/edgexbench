@@ -95,6 +95,30 @@ class CpuTarget(ExportTarget):
                 "copy to the Pi. Graph optimisation is deliberately left to ONNX Runtime at "
                 "load time on the Pi, because its fusions are target-specific and optimising "
                 "on an x86 host would bake in the wrong decisions.")
+    
+    def _simplify(self, ctx: ExportContext) -> Path:
+            """Simplify the ONNX graph before converting, when the simplifier is available.
+    
+            Args:
+                ctx: Export context.
+            Returns:
+                Path of the simplified ONNX graph, or the original if simplification is unavailable.
+            """
+            if ctx.option("no_simplify") or not have_module("onnxsim"):
+                        return ctx.onnx_path
+            try:
+                import onnx
+                from onnxsim import simplify
+    
+                model, ok = simplify(onnx.load(str(ctx.onnx_path)))
+                if not ok:
+                    return ctx.onnx_path
+                out = ctx.work_path(f"{ctx.model}_simplified.onnx")
+                onnx.save(model, str(out))
+                return out
+            except Exception as exc:
+                print(f"      onnxsim skipped ({type(exc).__name__}); parsing the original graph")
+                return ctx.onnx_path
 
     def export(self, ctx: ExportContext) -> dict[str, Any]:
         """Quantise one graph to static INT8 and copy the FP32 reference beside it.
@@ -119,17 +143,18 @@ class CpuTarget(ExportTarget):
 
         out_path = ctx.out_dir / f"{ctx.model}{self.artifact_suffix}"
 
+        onnx_path = self._simplify(ctx)
         # The reference is a byte-for-byte copy, so it remains the graph whose parity against
         # the source weights was already verified in the ONNX stage.
         fp32_path = ctx.out_dir / f"{ctx.model}_fp32.onnx"
-        shutil.copy2(ctx.onnx_path, fp32_path)
+        shutil.copy2(onnx_path, fp32_path)
 
         # Shape inference and constant folding before quantisation. Without it, quantize_static
         # frequently fails outright or silently leaves large parts of the graph in float,
         # because it cannot infer the shapes needed to place the quantisation nodes.
         prepared = ctx.work_path(f"{ctx.model}.prepared.onnx")
         try:
-            quant_pre_process(str(ctx.onnx_path), str(prepared), skip_symbolic_shape=False)
+            quant_pre_process(str(onnx_path), str(prepared), skip_symbolic_shape=False)
         except Exception as exc:
             raise ExportError(f"shape inference failed: {exc}") from exc
 

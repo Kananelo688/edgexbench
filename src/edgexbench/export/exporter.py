@@ -23,7 +23,7 @@ from typing import Any, Sequence
 
 from edgexbench.core.paths import ensure_dir, get_paths
 from edgexbench.core.results import atomic_write_text
-from edgexbench.export.base import ToolchainError, run_export, summarise
+from edgexbench.export.base import STATUS_STOPPED, ToolchainError, run_export, summarise
 from edgexbench.export.calibration import CalibrationError, load_calibration
 # from edgexbench.export.onnx_stage import DEFAULT_BATCH, DEFAULT_OPSET, ensure_onnx
 from edgexbench.export.targets import (DESCRIPTIONS, all_names, available_targets, get_target,
@@ -53,9 +53,19 @@ def build_parser() -> argparse.ArgumentParser:
                     help="restrict the run to these model names")
     ap.add_argument("--force", nargs="*", default=[], metavar="MODEL",
                     help="rebuild these models even when an artefact exists")
+    
     ap.add_argument("--force-all", action="store_true", help="rebuild everything")
 
-    
+    # No choices= here: the valid stage names depend on the target, which argparse cannot see.
+    # The list is checked against the resolved target below, which also lets the error name the
+    # stages that target actually has.
+    ap.add_argument("--stop", metavar="STAGE", default=None,
+                    help="stop after this stage instead of building a binary, retaining the "
+                         "intermediate so a later run can carry it on - possibly under a "
+                         "different toolchain. 'onnx' works for every target; the rest are "
+                         "target-specific (tpu: onnx2tf, quantize). Omit to run the whole chain.")
+
+
 
     onnx = ap.add_argument_group("ONNX stage")
     onnx.add_argument("--opset", type=int, default=DEFAULT_OPSET,
@@ -70,6 +80,7 @@ def build_parser() -> argparse.ArgumentParser:
                       help="skip the PyTorch/ONNX parity check (not recommended)")
     onnx.add_argument("--force-onnx", action="store_true",
                       help="re-export the ONNX graphs even when present")
+    
 
     calib = ap.add_argument_group("calibration")
     calib.add_argument("--calib", type=Path, default=None,
@@ -151,7 +162,12 @@ def write_manifest(paths, target_name: str, task: str, args: argparse.Namespace,
         "calibration": calibration_meta,
         "options": {k: str(v) for k, v in vars(args).items()},
         "models_built": [r["model"] for r in rows if r["status"] == "completed"],
-        "models_failed": {r["model"]: r["error"] for r in rows if r["status"] != "completed"},
+        # A model halted at a stage boundary is listed apart from one the toolchain refused,
+        # so a manifest from a staged run cannot be read as a sweep of failures.
+        "models_stopped": {r["model"]: r.get("stage_output", "")
+                           for r in rows if r["status"] == STATUS_STOPPED},
+        "models_failed": {r["model"]: r["error"] for r in rows
+                          if r["status"] not in ("completed", STATUS_STOPPED)},
     }
     path = out_dir / "run_manifest.json"
     atomic_write_text(path, json.dumps(manifest, indent=2, default=str))
@@ -185,6 +201,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         kwargs["precision"] = args.precision
     if target_name == "hailo":
         kwargs["hw_arch"] = args.hw_arch
+    if target_name == "tpu":
+        # The target needs this before check_toolchain runs: which tools are mandatory depends
+        # on which stages this invocation will actually reach.
+        kwargs["stop_after"] = args.stop
     target = get_target(target_name, **kwargs)
 
     print(f"edgexbench export engine")
@@ -193,6 +213,24 @@ def main(argv: Sequence[str] | None = None) -> int:
     note = target.host_note()
     if note:
         print(f"  host   : {note}")
+
+    # ---- validate --stop against the stages this target declares ----
+    # A target that has not decomposed its chain declares none, and is refused rather than
+    # silently ignoring the flag: an option that appears to work and does nothing would leave
+    # a half-finished sweep looking like a finished one.
+    stop_after: str | None = None
+    if args.stop:
+        allowed = ("onnx",) + tuple(target.stages)
+        if args.stop not in allowed:
+            if not target.stages:
+                print(f"\n--stop {args.stop!r}: target {target.name!r} has not declared stage "
+                      f"boundaries, so only 'onnx' can be stopped at.\n", file=sys.stderr)
+            else:
+                print(f"\n--stop {args.stop!r} is not a stage of target {target.name!r}. "
+                      f"Stages: {', '.join(allowed)}\n", file=sys.stderr)
+            return 2
+        stop_after = None if args.stop == "onnx" else args.stop
+        print(f"  stop   : after '{args.stop}' (intermediates retained)")
 
     # ---- toolchain check, before any expensive work ----
     try:
@@ -234,7 +272,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         try:
             graphs = ensure_onnx(
                 paths, task, only=args.only,
-                force=(args.only or []) if args.force_onnx else [],
+                # Without --only, forcing meant forcing an empty list, so --force-onnx on its
+                # own silently re-exported nothing. Every discovered checkpoint is the correct
+                # default scope for a flag whose help says "even when present".
+                force=((args.only or [p.stem for p in checkpoints])
+                       if args.force_onnx else []),
                 opset=args.opset, batch=args.batch, resolution=args.res,
                 dynamic_batch=args.dynamic_batch, verify=not args.no_verify, debug=args.debug)
         except Exception as exc:
@@ -248,6 +290,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not graphs:
         print(f"no ONNX graphs under {onnx_dir}", file=sys.stderr)
         return 2
+
+    # The ONNX stage is shared by every target, so stopping after it is handled here rather
+    # than inside one. Calibration is not loaded: nothing downstream of this point runs.
+    if args.stop == "onnx":
+        print(f"\n  stopped after 'onnx': {len(graphs)} graph(s) under {onnx_dir}")
+        return 0
 
     # ---- calibration ----
     calibration = None
@@ -287,7 +335,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     force = [g.stem for g in graphs] if args.force_all else args.force
 
     rows = run_export(target, graphs, paths, task, calibration, calibration_meta, options,
-                      force=force, keep_intermediate=args.keep_intermediate)
+                      force=force, keep_intermediate=args.keep_intermediate,
+                      stop_after=stop_after)
 
     manifest = write_manifest(paths, target.name, task, args, toolchain, calibration_meta, rows)
     status = summarise(rows, target, paths, task)
@@ -302,7 +351,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"  {r['model']:30s} {r['tpu_frac']:6.1%} on the accelerator "
                   f"({r.get('ops_tpu')}/{r.get('ops_total')} ops)")
 
-    failures = [r for r in rows if r["status"] != "completed"]
+    failures = [r for r in rows if r["status"] not in ("completed", STATUS_STOPPED)]
     if failures and target.name.startswith("hailo"):
         print("\nFailure stage breakdown:")
         for stage in ("[parse]", "[optimize]", "[compile]"):

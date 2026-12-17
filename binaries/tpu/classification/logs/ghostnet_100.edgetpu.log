@@ -1,0 +1,34 @@
+$ edgetpu_compiler -s -o /home/chabeli/Private/edgexbench/binaries/tpu/classification /home/chabeli/Private/edgexbench/binaries/tpu/classification/ghostnet_100_int8.tflite
+# exit=0  seconds=3.2  host=Vivobook
+# 2026-12-17 07:30:04
+
+Edge TPU Compiler version 16.0.384591198
+Started a compilation timeout timer of 180 seconds.
+
+Model compiled successfully in 3032 ms.
+
+Input model: /home/chabeli/Private/edgexbench/binaries/tpu/classification/ghostnet_100_int8.tflite
+Input size: 4.35MiB
+Output model: /home/chabeli/Private/edgexbench/binaries/tpu/classification/ghostnet_100_int8_edgetpu.tflite
+Output size: 5.43MiB
+On-chip memory used for caching model parameters: 4.64MiB
+On-chip memory remaining for caching model parameters: 2.71MiB
+Off-chip memory used for streaming uncached model parameters: 0.00B
+Number of Edge TPU subgraphs: 1
+Total number of operations: 182
+Operation log: /home/chabeli/Private/edgexbench/binaries/tpu/classification/ghostnet_100_int8_edgetpu.log
+
+Operator                       Count      Status
+
+FULLY_CONNECTED                1          Mapped to Edge TPU
+CONV_2D                        54         Mapped to Edge TPU
+MUL                            7          Mapped to Edge TPU
+DEPTHWISE_CONV_2D              41         Mapped to Edge TPU
+MINIMUM                        7          Mapped to Edge TPU
+RELU                           7          Mapped to Edge TPU
+MEAN                           8          Mapped to Edge TPU
+PAD                            9          Mapped to Edge TPU
+CONCATENATION                  32         Mapped to Edge TPU
+ADD                            16         Mapped to Edge TPU
+Compilation child process completed within timeout period.
+Compilation succeeded! 

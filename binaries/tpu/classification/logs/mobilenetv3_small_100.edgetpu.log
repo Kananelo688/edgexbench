@@ -1,10 +1,33 @@
 $ edgetpu_compiler -s -o /home/chabeli/Private/edgexbench/binaries/tpu/classification /home/chabeli/Private/edgexbench/binaries/tpu/classification/mobilenetv3_small_100_int8.tflite
-# exit=1  seconds=0.0  host=Vivobook
-# 2026-12-15 18:04:52
+# exit=0  seconds=1.8  host=Vivobook
+# 2026-12-17 07:38:30
 
 Edge TPU Compiler version 16.0.384591198
-ERROR: Op builtin_code out of range: 152. Are you using old TFLite binary with newer model?
-ERROR: Registration failed.
+Started a compilation timeout timer of 180 seconds.
 
-Invalid model: /home/chabeli/Private/edgexbench/binaries/tpu/classification/mobilenetv3_small_100_int8.tflite
-Model could not be parsed
+Model compiled successfully in 1714 ms.
+
+Input model: /home/chabeli/Private/edgexbench/binaries/tpu/classification/mobilenetv3_small_100_int8.tflite
+Input size: 1.86MiB
+Output model: /home/chabeli/Private/edgexbench/binaries/tpu/classification/mobilenetv3_small_100_int8_edgetpu.tflite
+Output size: 2.57MiB
+On-chip memory used for caching model parameters: 2.02MiB
+On-chip memory remaining for caching model parameters: 3.03MiB
+Off-chip memory used for streaming uncached model parameters: 0.00B
+Number of Edge TPU subgraphs: 1
+Total number of operations: 197
+Operation log: /home/chabeli/Private/edgexbench/binaries/tpu/classification/mobilenetv3_small_100_int8_edgetpu.log
+
+Operator                       Count      Status
+
+CONV_2D                        42         Mapped to Edge TPU
+DEPTHWISE_CONV_2D              11         Mapped to Edge TPU
+FULLY_CONNECTED                1          Mapped to Edge TPU
+PAD                            5          Mapped to Edge TPU
+RELU                           28         Mapped to Edge TPU
+ADD                            25         Mapped to Edge TPU
+MEAN                           10         Mapped to Edge TPU
+MINIMUM                        28         Mapped to Edge TPU
+MUL                            47         Mapped to Edge TPU
+Compilation child process completed within timeout period.
+Compilation succeeded! 

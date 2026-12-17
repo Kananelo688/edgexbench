@@ -4,8 +4,8 @@ Output: /home/chabeli/Private/edgexbench/binaries/tpu/classification/squeezenet1
 
 Operator                       Count      Status
 
-MEAN                           1          Mapped to Edge TPU
-CONV_2D                        26         Mapped to Edge TPU
-CONCATENATION                  8          Mapped to Edge TPU
 MAX_POOL_2D                    3          Mapped to Edge TPU
 RESHAPE                        1          Mapped to Edge TPU
+MEAN                           1          Mapped to Edge TPU
+CONCATENATION                  8          Mapped to Edge TPU
+CONV_2D                        26         Mapped to Edge TPU

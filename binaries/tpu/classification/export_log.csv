@@ -1,64 +1,36 @@
-model,task,target,status,error,recipe_digest,res,source_onnx,build_seconds,host,machine,system,python,built_at,precision,calib_n,tflite_mb,compiler_log,onnx2tf_sample_data,tflite_tensors,tflite_int8_tensors,tflite_float_tensors,tflite_input_dtype,tensorflow,ops_tpu,ops_cpu,compiler_version,on_chip_mb,off_chip_mb,unsupported_notes,artifact,artifact_mb,tflite_inspect_error
+model,task,target,status,error,recipe_digest,res,source_onnx,stopped_after,stage_output,build_seconds,host,machine,system,python,built_at,precision,calib_n,tflite_mb,compiler_log,onnx2tf_sample_data,tflite_tensors,tflite_int8_tensors,tflite_float_tensors,tflite_input_dtype,tensorflow,ops_tpu,ops_cpu,compiler_version,on_chip_mb,off_chip_mb,unsupported_notes,artifact,artifact_mb,saved_model_reused,tflite_inspect_error
 efficientnet_b0,classification,tpu,failed,"ExportError: edgetpu_compiler exited 1.  Tail: Edge TPU Compiler version 16.0.384591198
 Started a compilation timeout timer of 180 seconds.
 Compilation child process completed within timeout period.
-Compilation failed!",df54aafddc68,224,checkpoint/onnx/classification/efficientnet_b0.onnx,78.5,Vivobook,x86_64,Linux 7.0.0-48-generic,3.12.16,2026-12-15 18:03:27,,,,,,411.0,326.0,0.0,int8,2.19.0,,,,,,,,,
-efficientnet_lite0,classification,tpu,completed,,df54aafddc68,224,checkpoint/onnx/classification/efficientnet_lite0.onnx,33.5,Vivobook,x86_64,Linux 7.0.0-48-generic,3.11.17,2026-12-15 10:41:21,int8-full,256.0,3.887,binaries/tpu/classification/logs/efficientnet_lite0.edgetpu.log,synthetic (fixed seed; onnx2tf self-check only),169.0,116.0,0.0,int8,2.19.0,,,16.0.384591198,4.23,,,binaries/tpu/classification/efficientnet_lite0_edgetpu.tflite,4.376,
-ghostnet_100,classification,tpu,failed,"ExportError: onnx2tf failed (exit 1); see ghostnet_100.onnx2tf.log. Tail: holder, Placeholder_1)' with input shapes: [1,16,112,16], [1,112,112,16].
+Compilation failed!",df54aafddc68,224,checkpoint/onnx/classification/efficientnet_b0.onnx,,,151.8,Vivobook,x86_64,Linux 7.0.0-48-generic,3.12.16,2026-12-17 08:16:11,,,4.773,,,411.0,326.0,0.0,int8,2.19.0,,,,,,,,,,
+efficientnet_lite0,classification,tpu,completed,,df54aafddc68,224,checkpoint/onnx/classification/efficientnet_lite0.onnx,,,72.2,Vivobook,x86_64,Linux 7.0.0-48-generic,3.12.16,2026-12-17 08:17:23,int8-full,256.0,3.887,binaries/tpu/classification/logs/efficientnet_lite0.edgetpu.log,synthetic (fixed seed; onnx2tf self-check only),169.0,116.0,0.0,int8,2.19.0,,,16.0.384591198,4.23,,,binaries/tpu/classification/efficientnet_lite0_edgetpu.tflite,4.376,,
+ghostnet_100,classification,tpu,stopped,,df54aafddc68,224,checkpoint/onnx/classification/ghostnet_100.onnx,onnx2tf,binaries/tpu/classification/_work/ghostnet_100_saved_model,22.8,Vivobook,x86_64,Linux 7.0.0-48-generic,3.12.16,2026-12-17 07:23:22,,,,,,,,,,,,,,,,,,,,
+ghostnetv2_100,classification,tpu,completed,,df54aafddc68,224,checkpoint/onnx/classification/ghostnetv2_100.onnx,,,56.1,Vivobook,x86_64,Linux 7.0.0-48-generic,3.10.22,2026-12-17 07:36:05,int8-full,256.0,5.814,binaries/tpu/classification/logs/ghostnetv2_100.edgetpu.log,synthetic (fixed seed; onnx2tf self-check only),596.0,427.0,0.0,int8,2.8.4,,,16.0.384591198,5.97,,,binaries/tpu/classification/ghostnetv2_100_edgetpu.tflite,7.047,True,
+ghostnetv3_100,classification,tpu,completed,,df54aafddc68,224,checkpoint/onnx/classification/ghostnetv3_100.onnx,,,55.9,Vivobook,x86_64,Linux 7.0.0-48-generic,3.10.22,2026-12-17 07:37:01,int8-full,256.0,5.814,binaries/tpu/classification/logs/ghostnetv3_100.edgetpu.log,synthetic (fixed seed; onnx2tf self-check only),596.0,427.0,0.0,int8,2.8.4,,,16.0.384591198,5.97,,,binaries/tpu/classification/ghostnetv3_100_edgetpu.tflite,7.047,True,
+mobilenetv1_100,classification,tpu,completed,,df54aafddc68,224,checkpoint/onnx/classification/mobilenetv1_100.onnx,,,52.9,Vivobook,x86_64,Linux 7.0.0-48-generic,3.12.16,2026-12-17 08:18:16,int8-full,256.0,3.445,binaries/tpu/classification/logs/mobilenetv1_100.edgetpu.log,synthetic (fixed seed; onnx2tf self-check only),93.0,63.0,0.0,int8,2.19.0,,,16.0.384591198,3.42,,,binaries/tpu/classification/mobilenetv1_100_edgetpu.tflite,3.54,,
+mobilenetv2_100,classification,tpu,completed,,df54aafddc68,224,checkpoint/onnx/classification/mobilenetv2_100.onnx,,,66.7,Vivobook,x86_64,Linux 7.0.0-48-generic,3.12.16,2026-12-17 08:19:23,int8-full,256.0,2.697,binaries/tpu/classification/logs/mobilenetv2_100.edgetpu.log,synthetic (fixed seed; onnx2tf self-check only),178.0,123.0,0.0,int8,2.19.0,,,16.0.384591198,2.79,,,binaries/tpu/classification/mobilenetv2_100_edgetpu.tflite,2.926,,
+mobilenetv3_large_100,classification,tpu,completed,,df54aafddc68,224,checkpoint/onnx/classification/mobilenetv3_large_100.onnx,,,61.1,Vivobook,x86_64,Linux 7.0.0-48-generic,3.10.22,2026-12-17 07:38:02,int8-full,256.0,4.663,binaries/tpu/classification/logs/mobilenetv3_large_100.edgetpu.log,synthetic (fixed seed; onnx2tf self-check only),408.0,314.0,0.0,int8,2.8.4,,,16.0.384591198,4.88,,,binaries/tpu/classification/mobilenetv3_large_100_edgetpu.tflite,5.657,True,
+mobilenetv3_small_100,classification,tpu,completed,,df54aafddc68,224,checkpoint/onnx/classification/mobilenetv3_small_100.onnx,,,27.1,Vivobook,x86_64,Linux 7.0.0-48-generic,3.10.22,2026-12-17 07:38:30,int8-full,256.0,1.856,binaries/tpu/classification/logs/mobilenetv3_small_100.edgetpu.log,synthetic (fixed seed; onnx2tf self-check only),370.0,283.0,0.0,int8,2.8.4,,,16.0.384591198,2.02,,,binaries/tpu/classification/mobilenetv3_small_100_edgetpu.tflite,2.571,True,
+mobilenetv4_conv_small,classification,tpu,completed,,df54aafddc68,224,checkpoint/onnx/classification/mobilenetv4_conv_small.onnx,,,40.2,Vivobook,x86_64,Linux 7.0.0-48-generic,3.12.16,2026-12-17 08:20:03,int8-full,256.0,2.839,binaries/tpu/classification/logs/mobilenetv4_conv_small.edgetpu.log,synthetic (fixed seed; onnx2tf self-check only),161.0,111.0,0.0,int8,2.19.0,,,16.0.384591198,2.91,,,binaries/tpu/classification/mobilenetv4_conv_small_edgetpu.tflite,3.094,,
+mobilenetv4_hybrid_medium,classification,tpu,failed,"ExportError: edgetpu_compiler exited 1.  Tail: ensor<1x4x196x64x!quant.uniform<i8:f32, 0.0088949194177985191:-22>>
+loc(""main""): error: dwl-check-illegal-ops failed: found illegal ops in func main: tfl.batch_matmul
+ERROR: Restored original execution plan after delegate application failure.
+Compilation failed: Internal error.
+Compilation failed!",df54aafddc68,224,checkpoint/onnx/classification/mobilenetv4_hybrid_medium.onnx,,,113.1,Vivobook,x86_64,Linux 7.0.0-48-generic,3.12.16,2026-12-17 08:21:56,,,10.559,,,606.0,473.0,0.0,int8,2.19.0,,,,,,,,,,
+shufflenet_v2_x1_0,classification,tpu,failed,"ExportError: edgetpu_compiler exited 1.  Tail: pcode 'CONV_2D' version '6'. An older version of this builtin might be supported. Are you using an old TFLite binary with a newer model?
 
-Call arguments received by layer ""tf.math.add_12"" (type TFOpLambda):
-  • x=tf.Tensor(shape=(1, 16, 112, 16), dtype=float32)
-  • y=tf.Tensor(shape=(1, 112, 112, 16), dtype=float32)
-  • name='wa/blocks/blocks.0/blocks.0.0/Add'",df54aafddc68,224,checkpoint/onnx/classification/ghostnet_100.onnx,7.8,Vivobook,x86_64,Linux 7.0.0-48-generic,3.12.16,2026-12-15 18:03:35,,,,,,,,,,,,,,,,,,,
-ghostnetv2_100,classification,tpu,failed,"ExportError: onnx2tf failed (exit 1); see ghostnetv2_100.onnx2tf.log. Tail: holder, Placeholder_1)' with input shapes: [1,16,112,16], [1,112,112,16].
-
-Call arguments received by layer ""tf.math.add_12"" (type TFOpLambda):
-  • x=tf.Tensor(shape=(1, 16, 112, 16), dtype=float32)
-  • y=tf.Tensor(shape=(1, 112, 112, 16), dtype=float32)
-  • name='wa/blocks/blocks.0/blocks.0.0/Add'",df54aafddc68,224,checkpoint/onnx/classification/ghostnetv2_100.onnx,8.0,Vivobook,x86_64,Linux 7.0.0-48-generic,3.12.16,2026-12-15 18:03:43,,,,,,,,,,,,,,,,,,,
-ghostnetv3_100,classification,tpu,failed,"ExportError: onnx2tf failed (exit 1); see ghostnetv3_100.onnx2tf.log. Tail: ents received by layer ""tf.compat.v1.image.resize_nearest_neighbor_1"" (type TFOpLambda):
-  • images=tf.Tensor(shape=(1, 28, 28, 72), dtype=float32)
-  • size=tf.Tensor(shape=(1,), dtype=int32)
-  • align_corners=False
-  • name='wa/blocks/blocks.3/blocks.3.0/ghost1/Resize'
-  • half_pixel_centers=False",df54aafddc68,224,checkpoint/onnx/classification/ghostnetv3_100.onnx,4.7,Vivobook,x86_64,Linux 7.0.0-48-generic,3.12.16,2026-12-15 18:03:47,,,,,,,,,,,,,,,,,,,
-mobilenetv1_100,classification,tpu,completed,,df54aafddc68,224,checkpoint/onnx/classification/mobilenetv1_100.onnx,24.4,Vivobook,x86_64,Linux 7.0.0-48-generic,3.11.17,2026-12-15 10:42:08,int8-full,256.0,3.445,binaries/tpu/classification/logs/mobilenetv1_100.edgetpu.log,synthetic (fixed seed; onnx2tf self-check only),93.0,63.0,0.0,int8,2.19.0,,,16.0.384591198,3.42,,,binaries/tpu/classification/mobilenetv1_100_edgetpu.tflite,3.54,
-mobilenetv2_100,classification,tpu,completed,,df54aafddc68,224,checkpoint/onnx/classification/mobilenetv2_100.onnx,29.5,Vivobook,x86_64,Linux 7.0.0-48-generic,3.11.17,2026-12-15 10:42:38,int8-full,256.0,2.697,binaries/tpu/classification/logs/mobilenetv2_100.edgetpu.log,synthetic (fixed seed; onnx2tf self-check only),178.0,123.0,0.0,int8,2.19.0,,,16.0.384591198,2.79,,,binaries/tpu/classification/mobilenetv2_100_edgetpu.tflite,2.926,
-mobilenetv3_large_100,classification,tpu,failed,"ExportError: edgetpu_compiler exited 1.  Tail: Edge TPU Compiler version 16.0.384591198
-ERROR: Op builtin_code out of range: 152. Are you using old TFLite binary with newer model?
 ERROR: Registration failed.
 
-Invalid model: /home/chabeli/Private/edgexbench/binaries/tpu/classification/mobilenetv3_large_100_int8.tflite
-Model could not be parsed",df54aafddc68,224,checkpoint/onnx/classification/mobilenetv3_large_100.onnx,42.5,Vivobook,x86_64,Linux 7.0.0-48-generic,3.12.16,2026-12-15 18:04:30,,,,,,322.0,255.0,0.0,int8,2.19.0,,,,,,,,,
-mobilenetv3_small_100,classification,tpu,failed,"ExportError: edgetpu_compiler exited 1.  Tail: Edge TPU Compiler version 16.0.384591198
-ERROR: Op builtin_code out of range: 152. Are you using old TFLite binary with newer model?
-ERROR: Registration failed.
-
-Invalid model: /home/chabeli/Private/edgexbench/binaries/tpu/classification/mobilenetv3_small_100_int8.tflite
-Model could not be parsed",df54aafddc68,224,checkpoint/onnx/classification/mobilenetv3_small_100.onnx,22.0,Vivobook,x86_64,Linux 7.0.0-48-generic,3.12.16,2026-12-15 18:04:52,,,,,,283.0,226.0,0.0,int8,2.19.0,,,,,,,,,
-mobilenetv4_conv_small,classification,tpu,completed,,df54aafddc68,224,checkpoint/onnx/classification/mobilenetv4_conv_small.onnx,19.5,Vivobook,x86_64,Linux 7.0.0-48-generic,3.11.17,2026-12-15 10:44:12,int8-full,256.0,2.839,binaries/tpu/classification/logs/mobilenetv4_conv_small.edgetpu.log,synthetic (fixed seed; onnx2tf self-check only),161.0,111.0,0.0,int8,2.19.0,,,16.0.384591198,2.91,,,binaries/tpu/classification/mobilenetv4_conv_small_edgetpu.tflite,3.094,
-mobilenetv4_hybrid_medium,classification,tpu,failed,"ExportError: onnx2tf failed (exit 1); see mobilenetv4_hybrid_medium.onnx2tf.log. Tail: ceholder, Placeholder_1)' with input shapes: [1,4,196,64], [1,1,1,4].
-
-Call arguments received by layer ""tf.math.multiply_33"" (type TFOpLambda):
-  • x=tf.Tensor(shape=(1, 4, 196, 64), dtype=float32)
-  • y=tf.Tensor(shape=(1, 1, 1, 4), dtype=float32)
-  • name='wa/blocks/blocks.2/blocks.2.4/attn/Mul'",df54aafddc68,224,checkpoint/onnx/classification/mobilenetv4_hybrid_medium.onnx,9.0,Vivobook,x86_64,Linux 7.0.0-48-generic,3.12.16,2026-12-15 18:05:01,,,,,,,,,,,,,,,,,,,
-shufflenet_v2_x1_0,classification,tpu,failed,"ExportError: onnx2tf failed (exit 1); see shufflenet_v2_x1_0.onnx2tf.log. Tail: d by layer 'tf.nn.convolution_11' (type TFOpLambda):
-      • input=tf.Tensor(shape=(0, 58, 0, 0), dtype=float32)
-      • filters=tf.Tensor(shape=(1, 1, 58, 58), dtype=float32)
-      • strides=['1', '1']
-      • padding='VALID'
-      • data_format=None
-      • dilations=['1', '1']
-      • name=None",df54aafddc68,224,checkpoint/onnx/classification/shufflenet_v2_x1_0.onnx,5.8,Vivobook,x86_64,Linux 7.0.0-48-generic,3.12.16,2026-12-15 18:05:07,,,,,,,,,,,,,,,,,,,
+Invalid model: /home/chabeli/Private/edgexbench/binaries/tpu/classification/shufflenet_v2_x1_0_int8.tflite
+Model could not be parsed",df54aafddc68,224,checkpoint/onnx/classification/shufflenet_v2_x1_0.onnx,,,66.4,Vivobook,x86_64,Linux 7.0.0-48-generic,3.12.16,2026-12-17 08:23:03,,,1.552,,,,,,,2.19.0,,,,,,,,,,RuntimeError: failed to create XNNPACK runtimeNode number 203 (TfLiteXNNPackDelegate) failed to prepare.
 shufflenetv1_1_0x_g3,classification,tpu,failed,"ExportError: edgetpu_compiler exited 1.  Tail: ode 'CONV_2D' version '6'. An older version of this builtin might be supported. Are you using an old TFLite binary with a newer model?
 
 ERROR: Registration failed.
 
 Invalid model: /home/chabeli/Private/edgexbench/binaries/tpu/classification/shufflenetv1_1_0x_g3_int8.tflite
-Model could not be parsed",df54aafddc68,224,checkpoint/onnx/classification/shufflenetv1_1_0x_g3.onnx,42.2,Vivobook,x86_64,Linux 7.0.0-48-generic,3.12.16,2026-12-15 18:05:49,,,,,,271.0,211.0,0.0,int8,2.19.0,,,,,,,,,
+Model could not be parsed",df54aafddc68,224,checkpoint/onnx/classification/shufflenetv1_1_0x_g3.onnx,,,83.8,Vivobook,x86_64,Linux 7.0.0-48-generic,3.12.16,2026-12-17 08:24:27,,,1.303,,,271.0,211.0,0.0,int8,2.19.0,,,,,,,,,,
 squeezenet1_0,classification,tpu,failed,"ExportError: edgetpu_compiler exited 1.  Tail: Edge TPU Compiler version 16.0.384591198
 Started a compilation timeout timer of 180 seconds.
 Compilation child process completed within timeout period.
-Compilation failed!",df54aafddc68,224,checkpoint/onnx/classification/squeezenet1_0.onnx,25.8,Vivobook,x86_64,Linux 7.0.0-48-generic,3.12.16,2026-12-15 18:06:15,,,,,,,,,,2.19.0,,,,,,,,,RuntimeError: failed to create XNNPACK runtimeNode number 41 (TfLiteXNNPackDelegate) failed to prepare.
-squeezenet1_1,classification,tpu,completed,,df54aafddc68,224,checkpoint/onnx/classification/squeezenet1_1.onnx,19.3,Vivobook,x86_64,Linux 7.0.0-48-generic,3.11.17,2026-12-15 10:46:08,int8-full,256.0,0.832,binaries/tpu/classification/logs/squeezenet1_1.edgetpu.log,synthetic (fixed seed; onnx2tf self-check only),94.0,66.0,0.0,int8,2.19.0,,,16.0.384591198,,,,binaries/tpu/classification/squeezenet1_1_edgetpu.tflite,0.899,
+Compilation failed!",df54aafddc68,224,checkpoint/onnx/classification/squeezenet1_0.onnx,,,55.2,Vivobook,x86_64,Linux 7.0.0-48-generic,3.12.16,2026-12-17 08:25:22,,,0.845,,,,,,,2.19.0,,,,,,,,,,RuntimeError: failed to create XNNPACK runtimeNode number 41 (TfLiteXNNPackDelegate) failed to prepare.
+squeezenet1_1,classification,tpu,completed,,df54aafddc68,224,checkpoint/onnx/classification/squeezenet1_1.onnx,,,37.5,Vivobook,x86_64,Linux 7.0.0-48-generic,3.12.16,2026-12-17 08:25:59,int8-full,256.0,0.832,binaries/tpu/classification/logs/squeezenet1_1.edgetpu.log,synthetic (fixed seed; onnx2tf self-check only),94.0,66.0,0.0,int8,2.19.0,,,16.0.384591198,,,,binaries/tpu/classification/squeezenet1_1_edgetpu.tflite,0.899,,

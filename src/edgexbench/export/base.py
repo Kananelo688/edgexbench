@@ -42,12 +42,46 @@ ONNX2TF_SAMPLE_NAME: str = (f"calibration_image_sample_data_{ONNX2TF_SAMPLE_COUN
 # logs/: these artefacts are reported, not merely debugged.
 ERROR_CHARS: int = 2000
 
+# Ledger status for a model whose chain was cut at a stage boundary by --stop. Distinct from
+# STATUS_FAILED: nothing went wrong, and the next invocation resumes from the stage output.
+# NOTE: belongs beside STATUS_COMPLETED and STATUS_FAILED in core/results.py; defined here so
+# that adding staged execution touches one file.
+STATUS_STOPPED: str = "stopped"
+
+
 class ExportError(RuntimeError):
     """Raised when a conversion step fails or its toolchain is unusable."""
 
 
 class ToolchainError(ExportError):
     """Raised when a target's toolchain is absent or incompatible with this host."""
+
+
+class StageStop(Exception):
+    """Raised by a target to end one model's conversion at a requested stage boundary.
+
+    Deliberately not an ExportError. A stop is a successful partial run whose output is the
+    input to a later invocation, possibly in a different environment: recording it as a failure
+    would mark ten good SavedModels as refusals in the ledger that reports deployability.
+
+    Attributes:
+        stage: Name of the stage that completed.
+        produced: Artefact the stage wrote, retained so the ledger can name the handoff.
+    """
+
+    def __init__(self, stage: str, produced: Path | None = None) -> None:
+        """Record which stage completed and what it left behind.
+
+        Args:
+            stage: Name of the completed stage, as declared in ExportTarget.stages.
+            produced: Path the stage wrote, or None when the stage produces nothing on disk.
+
+        Returns:
+            None.
+        """
+        super().__init__(f"stopped after stage '{stage}'")
+        self.stage = stage
+        self.produced = produced
 
 
 # -----------------------------------------------------------------------------------------
@@ -63,7 +97,6 @@ def have_command(name: str) -> bool:
         True when the executable can be found.
     """
     return shutil.which(name) is not None
-
 
 def have_module(name: str) -> bool:
     """Report whether a Python module can be imported, without importing it.
@@ -87,7 +120,6 @@ def have_module(name: str) -> bool:
     except (ImportError, ValueError):
         return False
 
-
 def module_version(name: str) -> str:
     """Report an installed module's version.
 
@@ -106,23 +138,25 @@ def module_version(name: str) -> str:
 def import_or_none(name: str) -> tuple[Any | None, str]:
     """Import a module, returning it alongside any failure message.
 
-    Distinct from have_module, which only locates a package without executing it. A package
-    that is present but broken - a binary extension built against a different NumPy or
-    protobuf, say - passes a find_spec check and then fails mid-conversion, after expensive
-    earlier stages have run. The failure text is returned rather than discarded, because the
-    underlying message names the real conflict and a generic "fails to import" does not.
+        Distinct from have_module, which only locates a package without executing it. A package
+        that is present but broken - a binary extension built against a different NumPy or
+        protobuf, say - passes a find_spec check and then fails mid-conversion, after expensive
+        earlier stages have run. The failure text is returned rather than discarded, because the
+        underlying message names the real conflict and a generic "fails to import" does not.
 
-    Args:
-        name: Fully qualified module name.
+        Args:
+            name: Fully qualified module name.
 
-    Returns:
-        The imported module and an empty string, or None and the failure message.
+        Returns:
+            The imported module and an empty string, or None and the failure message.
     """
     try:
         return importlib.import_module(name), ""
     except Exception as exc:
         return None, f"{type(exc).__name__}: {exc}".replace("\n", " ")[:300]
-# -----------------------------------------------------------------------------------------
+
+
+# -----------------------
 # Logged subprocess execution
 # -----------------------------------------------------------------------------------------
 @dataclass
@@ -256,6 +290,9 @@ class ExportContext:
         measurements: Observations accumulated as conversion proceeds. The driver merges these
             into the results row whether or not a later stage fails, so a model a compiler
             refuses still carries the characterisation of the graph that was built for it.
+        stop_after: Name of the stage after which this model's conversion should end, or None
+            to run the chain through. Set from --stop so that stages requiring incompatible
+            toolchains can be run in separate environments against a shared intermediate.
     """
 
     model: str
@@ -271,6 +308,7 @@ class ExportContext:
     paths: Paths
     options: dict[str, Any] = field(default_factory=dict)
     measurements: dict[str, Any] = field(default_factory=dict)
+    stop_after: str | None = None
 
     def log_path(self, stage: str) -> Path:
         """Resolve the transcript path for one conversion stage.
@@ -322,6 +360,26 @@ class ExportContext:
         """
         self.measurements.update(values)
 
+    def stop_if(self, stage: str, produced: Path | None = None) -> None:
+        """End this model's conversion when the caller asked to stop after this stage.
+
+        Called by a target immediately after each stage it declares, so that the decision sits
+        beside the artefact it protects rather than in the driver, which cannot see inside a
+        target's chain.
+
+        Args:
+            stage: Name of the stage that has just completed.
+            produced: Artefact the stage wrote, recorded in the ledger as the handoff point.
+
+        Returns:
+            None, when the chain should continue.
+
+        Raises:
+            StageStop: If stop_after names this stage.
+        """
+        if self.stop_after == stage:
+            raise StageStop(stage, produced)
+
 
 # -----------------------------------------------------------------------------------------
 # Target interface
@@ -344,6 +402,13 @@ class ExportTarget(ABC):
 
     #: Short description shown in the target listing.
     description: str = ""
+
+    #: Stage boundaries this target can be stopped at, in chain order, for --stop. Empty means
+    #: the chain has not been decomposed and --stop is rejected for this target rather than
+    #: silently ignored: a flag that appears to work and does nothing is worse than an error.
+    #: A target declares a stage only once it both calls ctx.stop_if after it and can resume
+    #: from the artefact that stage leaves behind.
+    stages: tuple[str, ...] = ()
 
     @abstractmethod
     def check_toolchain(self) -> dict[str, Any]:
@@ -451,7 +516,8 @@ def abbreviate(text: str, limit: int = 400, head: int = 80) -> str:
 def run_export(target: ExportTarget, models: Sequence[Path], paths: Paths, task: str,
                calibration: np.ndarray | None, calibration_meta: dict[str, Any],
                options: dict[str, Any], *, force: Sequence[str] = (),
-               keep_intermediate: bool = False) -> list[dict[str, Any]]:
+               keep_intermediate: bool = False,
+               stop_after: str | None = None) -> list[dict[str, Any]]:
     """Convert every pending model for one target.
 
     A failure in one model is recorded and the sweep continues: on fixed-function hardware a
@@ -467,10 +533,19 @@ def run_export(target: ExportTarget, models: Sequence[Path], paths: Paths, task:
         options: Target-specific options.
         force: Model names to rebuild even when an artefact exists.
         keep_intermediate: Retain intermediate artefacts for debugging.
+        stop_after: Stage name after which to end each model's conversion, or None to run the
+            chain through. Must be one of target.stages; the caller validates it.
 
     Returns:
         One results row per model processed.
     """
+    # Enforced here rather than at the command line: the point of stopping is to hand a stage's
+    # output to a later invocation, and the work directory holds that output. Deleting it would
+    # destroy exactly what the run was stopped to produce, and a forgotten flag should not be
+    # able to cause that.
+    if stop_after:
+        keep_intermediate = True
+
     out_dir = ensure_dir(paths.binary_dir(target.name, task))
     work_dir = out_dir / "_work"
     log_dir = ensure_dir(out_dir / "logs")
@@ -507,7 +582,8 @@ def run_export(target: ExportTarget, models: Sequence[Path], paths: Paths, task:
         ctx = ExportContext(model=stem, task=task, onnx_path=onnx_path, onnx_meta=onnx_meta,
                             out_dir=out_dir, work_dir=work_dir, log_dir=log_dir,
                             resolution=resolution, calibration=calibration,
-                            calibration_meta=calibration_meta, paths=paths, options=options)
+                            calibration_meta=calibration_meta, paths=paths, options=options,
+                            stop_after=stop_after)
         artifact = target.artifact_path(ctx)
 
         print(f"\n  [{i}/{len(pending)}] {stem}")
@@ -524,6 +600,14 @@ def run_export(target: ExportTarget, models: Sequence[Path], paths: Paths, task:
             row["artifact"] = str(paths.relative(artifact))
             row["artifact_mb"] = round(artifact.stat().st_size / 2 ** 20, 3)
             print(f"      built {artifact.name}  ({row['artifact_mb']} MB)")
+        except StageStop as stop:
+            # No artefact check and no cleanup: the chain was cut on purpose, and what the
+            # stage wrote is the deliverable of this invocation.
+            row["status"] = STATUS_STOPPED
+            row["stopped_after"] = stop.stage
+            row["stage_output"] = (str(paths.relative(stop.produced)) if stop.produced else "")
+            where = stop.produced.name if stop.produced else "nothing on disk"
+            print(f"      stopped after {stop.stage}  ->  {where}")
         except Exception as exc:
             row["error"] = f"{type(exc).__name__}: {exc}"[:ERROR_CHARS]
             print(f"      FAILED: {abbreviate(row['error'], limit=600)}")
@@ -575,8 +659,16 @@ def summarise(rows: Sequence[Mapping[str, Any]], target: ExportTarget, paths: Pa
         return 0
 
     good = [r for r in rows if r["status"] == STATUS_COMPLETED]
-    bad = [r for r in rows if r["status"] != STATUS_COMPLETED]
-    print(f"[{target.name}] built {len(good)}/{len(rows)}   failed: {len(bad)}")
+    # A deliberate stop is counted apart from a refusal. Folding the two together would report
+    # a successful staged run as a wall of failures and corrupt the deployability tally.
+    held = [r for r in rows if r["status"] == STATUS_STOPPED]
+    bad = [r for r in rows if r["status"] not in (STATUS_COMPLETED, STATUS_STOPPED)]
+
+    tally = f"[{target.name}] built {len(good)}/{len(rows)}   failed: {len(bad)}"
+    if held:
+        tally += f"   stopped: {len(held)}"
+    print(tally)
+
     for r in bad:
         print(f"  FAILED  {r['model']}: {abbreviate(r['error'])}")
     for r in good:
@@ -587,6 +679,10 @@ def summarise(rows: Sequence[Mapping[str, Any]], target: ExportTarget, paths: Pa
     print(f"\n  artefacts : {out_dir}")
     print(f"  logs      : {out_dir / 'logs'}")
     print(f"  ledger    : {out_dir / 'export_log.csv'}")
+    if held:
+        stage = held[0].get("stopped_after", "?")
+        print(f"\n  {len(held)} model(s) stopped after '{stage}'. Intermediates were retained "
+              f"under {out_dir / '_work'}; re-run without --stop to carry them on.")
     if bad:
         print("\n  A compile failure is a deployability result, not missing data. The transcript "
               "in logs/ names the operation that stopped the compiler.")

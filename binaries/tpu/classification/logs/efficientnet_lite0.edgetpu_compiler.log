@@ -4,9 +4,9 @@ Output: /home/chabeli/Private/edgexbench/binaries/tpu/classification/efficientne
 
 Operator                       Count      Status
 
-CONV_2D                        33         Mapped to Edge TPU
-MEAN                           1          Mapped to Edge TPU
 DEPTHWISE_CONV_2D              16         Mapped to Edge TPU
+CONV_2D                        33         Mapped to Edge TPU
 FULLY_CONNECTED                1          Mapped to Edge TPU
-PAD                            5          Mapped to Edge TPU
 ADD                            9          Mapped to Edge TPU
+PAD                            5          Mapped to Edge TPU
+MEAN                           1          Mapped to Edge TPU

@@ -77,6 +77,33 @@ def parse_compiler_log(text: str) -> dict[str, Any]:
     return out
 
 
+def _onnx2tf_version(module: Any | None) -> str:
+    """Report the installed onnx2tf version.
+
+    The attribute is read first, then distribution metadata. Older onnx2tf builds export no
+    __version__, which is why every manifest written before this recorded "unknown" - leaving
+    the converter that produced a batch of artefacts unidentifiable, and its failures
+    uncitable. Metadata exists whether or not the package exports the attribute.
+
+    Args:
+        module: The imported onnx2tf module, or None when it could not be imported.
+
+    Returns:
+        A version string, or "absent" when the package is not installed.
+    """
+    version = getattr(module, "__version__", None) if module is not None else None
+    if version:
+        return str(version)
+    try:
+        from importlib.metadata import PackageNotFoundError, version as dist_version
+        try:
+            return dist_version("onnx2tf")
+        except PackageNotFoundError:
+            return "absent"
+    except Exception:
+        return "unknown"
+
+
 class TpuTarget(ExportTarget):
     """Coral Edge TPU, via onnx2tf and the Edge TPU compiler."""
 
@@ -85,36 +112,61 @@ class TpuTarget(ExportTarget):
     needs_calibration = True
     description = "Coral Edge TPU — onnx2tf, full-integer TFLite, edgetpu_compiler"
 
+    # The chain splits cleanly at the SavedModel and at the quantised TFLite, both of which
+    # survive on disk and can be picked up by a later invocation. Stopping after the compiler
+    # is not offered: that is an ordinary complete run.
+    stages = ("onnx2tf", "quantize")
+
+    def __init__(self, stop_after: str | None = None) -> None:
+        """Construct the target, recording how far this invocation will run.
+
+        The stage is needed before any model is processed, because which tools are mandatory
+        depends on which stages will be reached.
+
+        Args:
+            stop_after: Stage name from stages, or None to run the chain through.
+
+        Returns:
+            None.
+        """
+        self.stop_after = stop_after
+
     def check_toolchain(self) -> dict[str, Any]:
-        """Verify the three-stage toolchain is present and actually importable.
+        """Verify the tools needed for the stages this invocation will run.
+
+        The requirement is scoped to the stages ahead, so that a stage can be run in an
+        environment holding only its own dependencies - which is the point of --stop. onnx2tf
+        is reported but never mandatory: on a resumed run an existing SavedModel means it is
+        never invoked, and that cannot be known until each model is examined, so its absence is
+        raised per model at the point of use instead.
 
         Returns:
             Mapping describing the detected toolchain.
 
         Raises:
-            ToolchainError: If any stage is missing or fails to initialise.
+            ToolchainError: If a tool required by the stages ahead is missing or broken.
         """
         from edgexbench.export.base import import_or_none
 
+        will_compile = self.stop_after is None
+
         missing = []
-        if not have_command("onnx2tf"):
-            missing.append("onnx2tf CLI not on PATH (pip install onnx2tf)")
-        if not have_command("edgetpu_compiler"):
+        if will_compile and not have_command("edgetpu_compiler"):
             missing.append("edgetpu_compiler not on PATH "
-                        "(apt install edgetpu-compiler; x86_64 Linux only)")
+                           "(apt install edgetpu-compiler; x86_64 Linux only)")
 
         # Imported, not merely located: TensorFlow's binary extensions fail at import time when
         # built against a different NumPy, and that must stop the run here rather than after
-        # the ONNX stage.
+        # the ONNX stage. Every remaining stage needs it.
         tf, tf_err = import_or_none("tensorflow")
         if tf is None:
-            missing.append(f"tensorflow is installed but fails to import -> {tf_err}\n")
+            missing.append(f"tensorflow is installed but fails to import -> {tf_err}")
+
         o2t, o2t_err = import_or_none("onnx2tf")
-        if o2t is None and tf is not None:
+        if self.stop_after == "onnx2tf" and not have_command("onnx2tf"):
+            missing.append("onnx2tf CLI not on PATH (pip install onnx2tf)")
+        if self.stop_after == "onnx2tf" and o2t is None:
             missing.append(f"onnx2tf is installed but fails to import -> {o2t_err}")
-        o2t = import_or_none("onnx2tf")
-        if o2t is None and tf is not None:
-            missing.append("onnx2tf is installed but fails to import")
 
         if missing:
             raise ToolchainError(
@@ -123,9 +175,11 @@ class TpuTarget(ExportTarget):
 
         import numpy
         return {"tensorflow": getattr(tf, "__version__", "unknown"),
-                "onnx2tf": getattr(o2t, "__version__", "unknown"),
+                "onnx2tf": _onnx2tf_version(o2t),
+                "onnx2tf_cli": shutil.which("onnx2tf") or "absent",
                 "numpy": numpy.__version__,
-                "edgetpu_compiler": shutil.which("edgetpu_compiler")}
+                "edgetpu_compiler": shutil.which("edgetpu_compiler") or "absent",
+                "stages_run": "all" if will_compile else f"through {self.stop_after}"}
 
     def host_note(self) -> str:
         """Describe where this target may be built.
@@ -135,7 +189,32 @@ class TpuTarget(ExportTarget):
         """
         return ("x86_64 Linux only: edgetpu_compiler has no ARM build, so this cannot run on "
                 "the Raspberry Pi that hosts the accelerator. Build here, copy the .tflite over.")
+    
+    def _simplify(self, ctx: ExportContext) -> Path:
+        """Simplify the ONNX graph before converting, when the simplifier is available.
 
+        Args:
+            ctx: Export context.
+        Returns:
+            Path of the simplified ONNX graph, or the original if simplification is unavailable.
+        """
+        if ctx.option("no_simplify") or not have_module("onnxsim"):
+                    return ctx.onnx_path
+        try:
+            import onnx
+            from onnxsim import simplify
+
+            model, ok = simplify(onnx.load(str(ctx.onnx_path)))
+            if not ok:
+                return ctx.onnx_path
+            out = ctx.work_path(f"{ctx.model}_simplified.onnx")
+            onnx.save(model, str(out))
+            return out
+        except Exception as exc:
+            print(f"      onnxsim skipped ({type(exc).__name__}); parsing the original graph")
+            return ctx.onnx_path
+    
+    
     def _to_saved_model(self, ctx: ExportContext) -> Path:
         """Convert the ONNX graph to a TensorFlow SavedModel.
 
@@ -153,8 +232,30 @@ class TpuTarget(ExportTarget):
             ExportError: If the conversion fails.
         """
         saved = ctx.work_path(f"{ctx.model}_saved_model")
+
+        # A SavedModel left by an earlier --stop run is reused rather than destroyed: it may
+        # have been produced under a different TensorFlow than the one running now, which is
+        # the whole reason for stopping here. Reuse is refused when the source graph is newer,
+        # because then the intermediate describes a model that no longer exists. In an ordinary
+        # run the work directory has already been deleted, so this never triggers.
+        marker = saved / "saved_model.pb"
+        if marker.exists():
+            if marker.stat().st_mtime >= ctx.onnx_path.stat().st_mtime:
+                print(f"      reusing existing SavedModel ({saved.name})")
+                ctx.measure(saved_model_reused=True)
+                return saved
+            print(f"      SavedModel is older than its ONNX graph; rebuilding")
         if saved.exists():
             shutil.rmtree(saved, ignore_errors=True)
+
+        # Deferred to the point of use rather than checked once up front: a resumed run that
+        # reuses every SavedModel never invokes the converter, so demanding it at startup would
+        # block exactly the split this stage exists to allow.
+        if not have_command("onnx2tf"):
+            raise ExportError(
+                "onnx2tf is not on PATH and no reusable SavedModel exists for this model. "
+                "Either install it here, or run --stop onnx2tf in an environment that has it "
+                "and re-run this command with --keep-intermediate preserved.")
 
         # onnx2tf resolves its sample-data file relative to the working directory, so the
         # converter is run inside the per-model work directory where we have placed it. The
@@ -162,9 +263,9 @@ class TpuTarget(ExportTarget):
         sample_path, created = ensure_onnx2tf_sample_data(ctx.work_dir)
         if created:
             print(f"      wrote {sample_path.name} (synthetic; avoids onnx2tf's download)")
-
+        onnx_path = self._simplify(ctx)
         result = run_logged(
-            ["onnx2tf", "-i", str(ctx.onnx_path), "-o", str(saved),
+            ["onnx2tf", "-i", str(onnx_path), "-o", str(saved),
              "-osd",     # emit a SavedModel, not only the converter's own TFLite files
              "-coion",   # keep the original input and output names so later stages match
              "-n"],      # non-verbose
@@ -262,12 +363,15 @@ class TpuTarget(ExportTarget):
 
         # ---- stage 1: ONNX -> TensorFlow SavedModel ----
         saved = self._to_saved_model(ctx)
+        ctx.stop_if("onnx2tf", saved)
 
         # ---- stage 2: SavedModel -> full-integer TFLite ----
         # Kept on disk: it is the CPU-side reference for measuring how much the accelerator
         # actually contributes, and the exact input the compiler consumed.
         tflite_path = ctx.out_dir / f"{ctx.model}_int8.tflite"
         info = self._to_int8_tflite(ctx, saved, tflite_path)
+        ctx.measure(tflite_mb=round(tflite_path.stat().st_size / 2 ** 20, 3))
+        ctx.stop_if("quantize", tflite_path)
 
         # ---- stage 3: TFLite -> Edge TPU ----
         # -s prints the operation-mapping summary. The compiler derives its output name from

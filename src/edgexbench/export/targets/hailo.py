@@ -1,5 +1,6 @@
 """
 FILENAME:       src/edgexbench/export/targets/hailo.py
+
 DESCRIPTION:    Hailo-8 target, via the Hailo Dataflow Compiler's three stages:
                 parse -> optimize (quantise) -> compile, producing a HEF.
                 The stages are kept distinct and their failures labelled separately because
@@ -9,6 +10,7 @@ DESCRIPTION:    Hailo-8 target, via the Hailo Dataflow Compiler's three stages:
                 A compile failure is a resource-allocation problem, and a model too large for
                 one context is split into several that the device swaps at runtime.
 AUTHOR:         Kananelo Chabeli
+
 DATE-CREATED:   2026-12-14
 """
 
@@ -53,7 +55,7 @@ class HailoTarget(ExportTarget):
         # The artefact directory encodes the architecture, so binaries for different Hailo
         # devices never overwrite one another and the skip rule treats them independently.
         self.name = HW_ARCHS[hw_arch]
-        self.description = f"Hailo {hw_arch} — Dataflow Compiler parse, optimize and compile to HEF"
+        self.description = f"{hw_arch} Dataflow Compiler parse, optimize and compile to HEF"
     
     def check_toolchain(self) -> dict[str, Any]:
         """Verify the Dataflow Compiler is importable.
@@ -129,7 +131,7 @@ class HailoTarget(ExportTarget):
         from hailo_sdk_client import ClientRunner
 
         if ctx.calibration is None:
-            raise ExportError("this target quantises and requires a calibration set")
+            raise ExportError("this target quantizes and requires a calibration set")
 
         out_path = ctx.out_dir / f"{ctx.model}{self.artifact_suffix}"
         source = self._simplify(ctx)
@@ -153,9 +155,13 @@ class HailoTarget(ExportTarget):
         try:
             runner.translate_onnx_model(
                 str(source), ctx.model,
-                net_input_shapes={"input": [1, 3, ctx.resolution, ctx.resolution]})
+                net_input_shapes={"input": [1, 3, ctx.resolution, ctx.resolution]},
+                start_node_names = ['input'],
+                end_node_names = ['output'],
+            )
         except Exception as exc:
             raise ExportError(f"[parse] {type(exc).__name__}: {exc}") from exc
+        
         parsed_har = ctx.work_path(f"{ctx.model}.har")
         runner.save_har(str(parsed_har))
 

@@ -9,12 +9,13 @@
   "source_onnx": "checkpoint/onnx/classification/squeezenet1_0.onnx",
   "tflite_inspect_error": "RuntimeError: failed to create XNNPACK runtimeNode number 41 (TfLiteXNNPackDelegate) failed to prepare.",
   "tensorflow": "2.19.0",
-  "build_seconds": 25.8,
+  "tflite_mb": 0.845,
+  "build_seconds": 55.2,
   "host": "Vivobook",
   "machine": "x86_64",
   "system": "Linux 7.0.0-48-generic",
   "python": "3.12.16",
-  "built_at": "2026-12-15 18:06:15",
+  "built_at": "2026-12-17 08:25:22",
   "onnx_meta": {
     "model": "squeezenet1_0",
     "status": "completed",
@@ -376,8 +377,10 @@
   },
   "toolchain": {
     "tensorflow": "2.19.0",
-    "onnx2tf": "unknown",
+    "onnx2tf": "1.28.8",
+    "onnx2tf_cli": "/home/chabeli/venvs/edgex-tpu/bin/onnx2tf",
     "numpy": "2.1.3",
-    "edgetpu_compiler": "/home/chabeli/.local/bin/edgetpu_compiler"
+    "edgetpu_compiler": "/home/chabeli/.local/bin/edgetpu_compiler",
+    "stages_run": "all"
   }
 }

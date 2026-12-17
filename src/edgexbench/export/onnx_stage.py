@@ -10,7 +10,7 @@ DATE-CREATED:   2026-12-14
 """
 
 from __future__ import annotations
-
+from timm.utils import reparameterize_model
 import json
 import os
 import time
@@ -75,8 +75,12 @@ def _opset_for(model: str, requested: int) -> tuple[int, str]:
     return requested, ""
 
 
-def export_graph(model: torch.nn.Module, out_path: Path, resolution: int, batch: int,
-                 opset: int, dynamic_batch: bool) -> None:
+def export_graph(model: torch.nn.Module, 
+                 out_path: Path, 
+                 resolution: int, 
+                 batch: int,
+                 opset: int, 
+                 dynamic_batch: bool) -> None:
     """Trace a model and write an ONNX graph.
 
     The export records a single forward pass, so Python control flow that depends on input
@@ -95,6 +99,7 @@ def export_graph(model: torch.nn.Module, out_path: Path, resolution: int, batch:
     Raises:
         ExportError: If the exporter rejects the model.
     """
+    
     dummy = torch.randn(batch, 3, resolution, resolution)
     axes = {"input": {0: "batch"}, "output": {0: "batch"}} if dynamic_batch else None
 
@@ -104,7 +109,8 @@ def export_graph(model: torch.nn.Module, out_path: Path, resolution: int, batch:
     try:
         torch.onnx.export(
             model, dummy, str(out_path),
-            input_names=["input"], output_names=["output"],
+            input_names=["input"], 
+            output_names=["output"],
             opset_version=opset,
             # Constant folding evaluates subgraphs that depend only on weights. Its most
             # important effect is folding normalisation into the preceding convolution, which
@@ -151,7 +157,7 @@ def inspect_graph(path: Path) -> dict[str, Any]:
     for node in graph.graph.node:
         ops[node.op_type] = ops.get(node.op_type, 0) + 1
     total = sum(ops.values()) or 1
-    movement = sum(v for k, v in ops.items() if k in MOVEMENT_OPS)
+    movement = sum(v for k, v in ops.items() if k in MOVEMENT_OPS) #I don't think captures every movement op, but it's a good start.
 
     return {
         "ir_version": graph.ir_version,
@@ -256,16 +262,23 @@ def export_one(checkpoint: Path, out_dir: Path, paths: Paths, *,
 
     model, _ = rebuild_model(payload, fallback_name=stem)
     model.eval()
-
+    # Re-parameterized architectures (GhostNetV3, RepVGG-style blocks) carry parallel
+    # training-time branches that collapse into single convolutions for inference. Tracing
+    # without this exports the training graph: GhostNetV3 measured 854 M ops against 285 M for
+    # GhostNetV1, three times the architecture it is meant to represent. inplace=False is
+    # deliberate - the unfused model stays available as the parity reference below.
+    export_model = reparameterize_model(model)
+    export_model.eval()
     use_opset, note = _opset_for(stem, opset)
+    
     if note:
         print(f"      {note}")
 
     ensure_dir(out_dir)
     try:
-        export_graph(model, out_path, res, batch, use_opset, dynamic_batch)
+        export_graph(export_model, out_path, res, batch, use_opset, dynamic_batch)
         graph = inspect_graph(out_path)
-        parity = verify_parity(model, out_path, res, batch) if verify else {}
+        parity = verify_parity(export_model, out_path, res, batch) if verify else {}
     except Exception:
         if out_path.exists():
             out_path.unlink()

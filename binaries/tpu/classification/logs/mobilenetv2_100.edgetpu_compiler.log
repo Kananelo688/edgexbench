@@ -4,9 +4,9 @@ Output: /home/chabeli/Private/edgexbench/binaries/tpu/classification/mobilenetv2
 
 Operator                       Count      Status
 
-FULLY_CONNECTED                1          Mapped to Edge TPU
-CONV_2D                        35         Mapped to Edge TPU
-DEPTHWISE_CONV_2D              17         Mapped to Edge TPU
 MEAN                           1          Mapped to Edge TPU
 PAD                            5          Mapped to Edge TPU
 ADD                            10         Mapped to Edge TPU
+FULLY_CONNECTED                1          Mapped to Edge TPU
+CONV_2D                        35         Mapped to Edge TPU
+DEPTHWISE_CONV_2D              17         Mapped to Edge TPU

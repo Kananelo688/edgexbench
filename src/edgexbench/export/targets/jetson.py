@@ -177,6 +177,30 @@ class JetsonTarget(ExportTarget):
                 "reproducible:\n"
                 "      sudo nvpmodel -m 0 && sudo jetson_clocks")
 
+    def _simplify(self, ctx: ExportContext) -> Path:
+        """Simplify the ONNX graph before converting, when the simplifier is available.
+
+        Args:
+            ctx: Export context.
+        Returns:
+            Path of the simplified ONNX graph, or the original if simplification is unavailable.
+        """
+        if ctx.option("no_simplify") or not have_module("onnxsim"):
+                    return ctx.onnx_path
+        try:
+            import onnx
+            from onnxsim import simplify
+
+            model, ok = simplify(onnx.load(str(ctx.onnx_path)))
+            if not ok:
+                return ctx.onnx_path
+            out = ctx.work_path(f"{ctx.model}_simplified.onnx")
+            onnx.save(model, str(out))
+            return out
+        except Exception as exc:
+            print(f"      onnxsim skipped ({type(exc).__name__}); parsing the original graph")
+            return ctx.onnx_path
+            
     def export(self, ctx: ExportContext) -> dict[str, Any]:
         """Build a TensorRT engine for one model.
 
@@ -204,8 +228,8 @@ class JetsonTarget(ExportTarget):
         flag = 1 << int(trt.NetworkDefinitionCreationFlag.EXPLICIT_BATCH)
         network = builder.create_network(flag)
         parser = trt.OnnxParser(network, logger)
-
-        if not parser.parse(ctx.onnx_path.read_bytes()):
+        onnx_path = self._simplify(ctx)
+        if not parser.parse(onnx_path.read_bytes()):
             errors = "; ".join(str(parser.get_error(i)) for i in range(parser.num_errors))
             raise ExportError(f"[parse] TensorRT rejected the graph: {errors[:500]}")
 
