@@ -77,6 +77,30 @@ def parse_compiler_log(text: str) -> dict[str, Any]:
     return out
 
 
+def savedmodel_producer(saved: Path) -> str:
+    """Read the TensorFlow version that wrote a SavedModel, without loading its graph.
+
+    The version is recorded in the SavedModel's own protobuf, so it can be read before any
+    attempt to deserialise the graph. That matters because a graph written by a newer
+    TensorFlow fails at load with an unregistered-operation error naming an internal op, which
+    says nothing about the model and sends the reader looking for an architectural fault.
+
+    Args:
+        saved: SavedModel directory.
+
+    Returns:
+        The producer version string, or an empty string when it cannot be read.
+    """
+    try:
+        from tensorflow.core.protobuf import saved_model_pb2
+
+        proto = saved_model_pb2.SavedModel()
+        proto.ParseFromString((saved / "saved_model.pb").read_bytes())
+        return proto.meta_graphs[0].meta_info_def.tensorflow_version or ""
+    except Exception:
+        return ""
+
+
 def _onnx2tf_version(module: Any | None) -> str:
     """Report the installed onnx2tf version.
 
@@ -174,9 +198,14 @@ class TpuTarget(ExportTarget):
                 "\n\nSee the target's host note for the full environment recipe.")
 
         import numpy
+        # onnxsim is reported even though it is optional: whether a graph was simplified
+        # changes what onnx2tf produces, so an artefact set is only interpretable alongside
+        # the knowledge of whether the simplifier was present when it was built.
+        sim, _ = import_or_none("onnxsim")
         return {"tensorflow": getattr(tf, "__version__", "unknown"),
                 "onnx2tf": _onnx2tf_version(o2t),
                 "onnx2tf_cli": shutil.which("onnx2tf") or "absent",
+                "onnxsim": getattr(sim, "__version__", "absent" if sim is None else "unknown"),
                 "numpy": numpy.__version__,
                 "edgetpu_compiler": shutil.which("edgetpu_compiler") or "absent",
                 "stages_run": "all" if will_compile else f"through {self.stop_after}"}
@@ -198,20 +227,38 @@ class TpuTarget(ExportTarget):
         Returns:
             Path of the simplified ONNX graph, or the original if simplification is unavailable.
         """
-        if ctx.option("no_simplify") or not have_module("onnxsim"):
-                    return ctx.onnx_path
+        # Whether simplification ran is recorded, and announced when it does not. It is not a
+        # cosmetic optimisation: constant-folding an inert channel slice is the difference
+        # between a graph onnx2tf converts and one it collapses to a zero dimension. Skipping
+        # it silently in an environment that lacks onnxsim would make that environment's
+        # artefacts incomparable with the rest, with nothing in the ledger to show why.
+        if ctx.option("no_simplify"):
+            ctx.measure(onnx_simplified=False, simplify_skipped="disabled by --no-simplify")
+            return ctx.onnx_path
+
+        if not have_module("onnxsim"):
+            print("      onnxsim is not installed; converting the ORIGINAL graph. Artefacts "
+                  "from this run are not comparable with simplified ones (pip install onnxsim)")
+            ctx.measure(onnx_simplified=False, simplify_skipped="onnxsim not installed")
+            return ctx.onnx_path
+
         try:
             import onnx
             from onnxsim import simplify
 
             model, ok = simplify(onnx.load(str(ctx.onnx_path)))
             if not ok:
+                print("      onnxsim could not verify the simplified graph; using the original")
+                ctx.measure(onnx_simplified=False, simplify_skipped="onnxsim check failed")
                 return ctx.onnx_path
             out = ctx.work_path(f"{ctx.model}_simplified.onnx")
             onnx.save(model, str(out))
+            ctx.measure(onnx_simplified=True)
             return out
         except Exception as exc:
             print(f"      onnxsim skipped ({type(exc).__name__}); parsing the original graph")
+            ctx.measure(onnx_simplified=False,
+                        simplify_skipped=f"{type(exc).__name__}: {exc}"[:200])
             return ctx.onnx_path
     
     
@@ -241,10 +288,16 @@ class TpuTarget(ExportTarget):
         marker = saved / "saved_model.pb"
         if marker.exists():
             if marker.stat().st_mtime >= ctx.onnx_path.stat().st_mtime:
-                print(f"      reusing existing SavedModel ({saved.name})")
-                ctx.measure(saved_model_reused=True)
+                # The producing TensorFlow is recorded but not judged. A SavedModel written by
+                # a newer TensorFlow may still load, and refusing one on version alone blocks
+                # a split that works; where it genuinely cannot be loaded, the loader says so
+                # and this column names the reason without having to guess at it.
+                producer = savedmodel_producer(saved)
+                print(f"      reusing existing SavedModel ({saved.name}"
+                      f"{f', written by TF {producer}' if producer else ''})")
+                ctx.measure(saved_model_reused=True, saved_model_producer=producer)
                 return saved
-            print(f"      SavedModel is older than its ONNX graph; rebuilding")
+            print("      rebuilding SavedModel: it is older than its ONNX graph")
         if saved.exists():
             shutil.rmtree(saved, ignore_errors=True)
 
@@ -271,7 +324,11 @@ class TpuTarget(ExportTarget):
              "-n"],      # non-verbose
             ctx.log_path("onnx2tf"),
             cwd=ctx.work_dir)
-        if not result.ok or not saved.exists():
+        # The directory alone is not evidence of success: onnx2tf creates it before writing,
+        # and can exit zero having left it empty. Checking for the graph file itself turns a
+        # confusing failure two stages later - the TFLite converter reporting a missing
+        # SavedModel - into a failure here, where the transcript that explains it is.
+        if not result.ok or not (saved / "saved_model.pb").exists():
             raise ExportError(
                 f"onnx2tf failed (exit {result.returncode}); see "
                 f"{result.log_path.name}. Tail: {result.tail(300)}")

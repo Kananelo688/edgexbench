@@ -11,7 +11,7 @@
   "recipe_digest": "df54aafddc68",
   "torch_top1": 78.74,
   "size_mb": 19.12,
-  "export_seconds": 3.6,
+  "export_seconds": 2.3,
   "torch_version": "2.15.0+cu132",
   "source_checkpoint": "checkpoint/pytorch/classification/ghostnetv3_100.pt",
   "ir_version": 7,

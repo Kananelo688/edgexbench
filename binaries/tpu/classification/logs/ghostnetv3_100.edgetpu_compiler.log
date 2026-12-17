@@ -4,16 +4,16 @@ Output: /home/chabeli/Private/edgexbench/binaries/tpu/classification/ghostnetv3_
 
 Operator                       Count      Status
 
-PAD                            9          Mapped to Edge TPU
-MEAN                           8          Mapped to Edge TPU
 RELU                           7          Mapped to Edge TPU
-DEPTHWISE_CONV_2D              69         Mapped to Edge TPU
-RESIZE_NEAREST_NEIGHBOR        14         Mapped to Edge TPU
-MUL                            21         Mapped to Edge TPU
-LOGISTIC                       14         Mapped to Edge TPU
-CONV_2D                        68         Mapped to Edge TPU
-FULLY_CONNECTED                1          Mapped to Edge TPU
 CONCATENATION                  32         Mapped to Edge TPU
-MINIMUM                        7          Mapped to Edge TPU
-AVERAGE_POOL_2D                14         Mapped to Edge TPU
+CONV_2D                        68         Mapped to Edge TPU
+RESIZE_NEAREST_NEIGHBOR        14         Mapped to Edge TPU
+DEPTHWISE_CONV_2D              69         Mapped to Edge TPU
+FULLY_CONNECTED                1          Mapped to Edge TPU
+LOGISTIC                       14         Mapped to Edge TPU
+PAD                            9          Mapped to Edge TPU
 ADD                            16         Mapped to Edge TPU
+MINIMUM                        7          Mapped to Edge TPU
+MEAN                           8          Mapped to Edge TPU
+MUL                            21         Mapped to Edge TPU
+AVERAGE_POOL_2D                14         Mapped to Edge TPU

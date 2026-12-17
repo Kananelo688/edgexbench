@@ -26,12 +26,13 @@
   "artifact": "binaries/tpu/classification/mobilenetv3_large_100_edgetpu.tflite",
   "artifact_mb": 5.657,
   "saved_model_reused": true,
-  "build_seconds": 61.1,
+  "saved_model_producer": "2.19.0",
+  "build_seconds": 35.8,
   "host": "Vivobook",
   "machine": "x86_64",
   "system": "Linux 7.0.0-48-generic",
   "python": "3.10.22",
-  "built_at": "2026-12-17 07:38:02",
+  "built_at": "2026-12-17 12:01:25",
   "onnx_meta": {
     "model": "mobilenetv3_large_100",
     "status": "completed",
@@ -398,6 +399,7 @@
     "tensorflow": "2.8.4",
     "onnx2tf": "absent",
     "onnx2tf_cli": "/home/chabeli/.pyenv/shims/onnx2tf",
+    "onnxsim": "absent",
     "numpy": "1.23.5",
     "edgetpu_compiler": "/home/chabeli/.local/bin/edgetpu_compiler",
     "stages_run": "all"

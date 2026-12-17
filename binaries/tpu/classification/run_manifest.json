@@ -1,11 +1,12 @@
 {
   "target": "tpu",
   "task": "classification",
-  "run_at": "2026-12-17 08:25:59",
+  "run_at": "2026-12-17 15:32:13",
   "toolchain": {
     "tensorflow": "2.19.0",
     "onnx2tf": "1.28.8",
     "onnx2tf_cli": "/home/chabeli/venvs/edgex-tpu/bin/onnx2tf",
+    "onnxsim": "v0.8.1",
     "numpy": "2.1.3",
     "edgetpu_compiler": "/home/chabeli/.local/bin/edgetpu_compiler",
     "stages_run": "all"
@@ -291,7 +292,7 @@
   "options": {
     "target": "tpu",
     "task": "classification",
-    "only": "None",
+    "only": "['squeezenet1_0']",
     "force": "[]",
     "force_all": "False",
     "stop": "None",
@@ -313,19 +314,9 @@
     "debug": "False",
     "dry_run": "False"
   },
-  "models_built": [
-    "efficientnet_lite0",
-    "mobilenetv1_100",
-    "mobilenetv2_100",
-    "mobilenetv4_conv_small",
-    "squeezenet1_1"
-  ],
+  "models_built": [],
   "models_stopped": {},
   "models_failed": {
-    "efficientnet_b0": "ExportError: edgetpu_compiler exited 1.  Tail: Edge TPU Compiler version 16.0.384591198\nStarted a compilation timeout timer of 180 seconds.\nCompilation child process completed within timeout period.\nCompilation failed!",
-    "mobilenetv4_hybrid_medium": "ExportError: edgetpu_compiler exited 1.  Tail: ensor<1x4x196x64x!quant.uniform<i8:f32, 0.0088949194177985191:-22>>\nloc(\"main\"): error: dwl-check-illegal-ops failed: found illegal ops in func main: tfl.batch_matmul\nERROR: Restored original execution plan after delegate application failure.\nCompilation failed: Internal error.\nCompilation failed!",
-    "shufflenet_v2_x1_0": "ExportError: edgetpu_compiler exited 1.  Tail: pcode 'CONV_2D' version '6'. An older version of this builtin might be supported. Are you using an old TFLite binary with a newer model?\n\nERROR: Registration failed.\n\nInvalid model: /home/chabeli/Private/edgexbench/binaries/tpu/classification/shufflenet_v2_x1_0_int8.tflite\nModel could not be parsed",
-    "shufflenetv1_1_0x_g3": "ExportError: edgetpu_compiler exited 1.  Tail: ode 'CONV_2D' version '6'. An older version of this builtin might be supported. Are you using an old TFLite binary with a newer model?\n\nERROR: Registration failed.\n\nInvalid model: /home/chabeli/Private/edgexbench/binaries/tpu/classification/shufflenetv1_1_0x_g3_int8.tflite\nModel could not be parsed",
     "squeezenet1_0": "ExportError: edgetpu_compiler exited 1.  Tail: Edge TPU Compiler version 16.0.384591198\nStarted a compilation timeout timer of 180 seconds.\nCompilation child process completed within timeout period.\nCompilation failed!"
   }
 }

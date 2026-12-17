@@ -1,0 +1,23 @@
+Edge TPU Compiler version 16.0.384591198
+Input: /home/chabeli/Private/edgexbench/binaries/tpu/classification/shufflenetv1_1_0x_g3_ungrouped_int8.tflite
+Output: /home/chabeli/Private/edgexbench/binaries/tpu/classification/shufflenetv1_1_0x_g3_ungrouped_int8_edgetpu.tflite
+
+Operator                       Count      Status
+
+PADV2                          1          Operation not supported
+DEPTHWISE_CONV_2D              16         More than one subgraph is not supported
+AVERAGE_POOL_2D                3          More than one subgraph is not supported
+PAD                            1          Mapped to Edge TPU
+PAD                            6          More than one subgraph is not supported
+RESHAPE                        32         Tensor has unsupported rank (up to 3 innermost dimensions mapped)
+RELU                           18         More than one subgraph is not supported
+ADD                            13         More than one subgraph is not supported
+SPLIT                          31         More than one subgraph is not supported
+MEAN                           1          More than one subgraph is not supported
+CONV_2D                        1          Mapped to Edge TPU
+CONV_2D                        94         More than one subgraph is not supported
+CONCATENATION                  34         More than one subgraph is not supported
+FULLY_CONNECTED                1          More than one subgraph is not supported
+TRANSPOSE                      16         Tensor has unsupported rank (up to 3 innermost dimensions mapped)
+TRANSPOSE                      64         More than one subgraph is not supported
+MAX_POOL_2D                    1          More than one subgraph is not supported
