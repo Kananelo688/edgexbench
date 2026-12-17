@@ -1,0 +1,236 @@
+#!/usr/bin/env bash
+#
+# FILENAME:     scripts/env
+# DESCRIPTION:  Switch between the project's Python virtual environments.
+#               MUST BE SOURCED, NOT EXECUTED. A child process cannot change its parent's
+#               environment, so running this normally would activate a venv inside a shell
+#               that exits one line later, leaving your own shell untouched.
+#
+#                   source scripts/env edgetpu     # works
+#                   . scripts/env edgetpu          # same thing, POSIX spelling
+#                   ./scripts/env edgetpu          # does nothing useful; the script says so
+#
+# AUTHOR:       Kananelo Chabeli
+# DATE-CREATED: 2026-12-17
+
+# -----------------------------------------------------------------------------------------
+# Where the environments live.
+#
+# ${EDGEX_VENV_ROOT:-$HOME/venvs} is parameter expansion with a default: use the variable if
+# it is set and non-empty, otherwise fall back to $HOME/venvs. It lets you override the
+# location without editing this file:  EDGEX_VENV_ROOT=/opt/venvs source scripts/env hailo
+# -----------------------------------------------------------------------------------------
+EDGEX_VENV_ROOT="${EDGEX_VENV_ROOT:-$HOME/venvs}"
+
+# -----------------------------------------------------------------------------------------
+# Am I being sourced, or executed?
+#
+# This has to work in both bash and zsh, which answer the question differently.
+#
+#   bash:  `return` is only legal inside a function or a sourced file. Running it inside a
+#          subshell ( ... ) therefore succeeds when sourced and fails when executed. The
+#          2>/dev/null hides the error message in the executed case.
+#
+#   zsh:   $ZSH_EVAL_CONTEXT is a colon-separated trail of how the current code was reached,
+#          innermost component last. Sourcing a file appends "file", giving "toplevel:file",
+#          or "toplevel:shfunc:file" when the source happens inside a shell function - which
+#          is what a wrapper like  edgex() { source .../env "$@"; }  produces. An executed
+#          script is the toplevel of a new zsh process and never contains "file" at all.
+#
+#          NOTE: the component is LAST, so it has no trailing colon. Matching *:file:* here
+#          would never fire, the script would believe it was executed, and the exit below
+#          would close the user's terminal. Hence *file*.
+#
+# `case ... in pattern) ;; esac` is the shell's pattern-matching conditional. The * wildcards
+# mean "anything before and after".
+# -----------------------------------------------------------------------------------------
+_edgex_sourced=0
+if [ -n "${ZSH_VERSION:-}" ]; then
+    case "${ZSH_EVAL_CONTEXT:-}" in
+        *file*) _edgex_sourced=1 ;;
+    esac
+elif [ -n "${BASH_VERSION:-}" ]; then
+    (return 0 2>/dev/null) && _edgex_sourced=1
+fi
+
+if [ "$_edgex_sourced" -eq 0 ]; then
+    echo "scripts/env must be sourced, not executed." >&2
+    echo "" >&2
+    echo "    source scripts/env ${1:-edgetpu}" >&2
+    echo "" >&2
+    echo "Activating a venv changes environment variables (PATH, VIRTUAL_ENV). A command you" >&2
+    echo "run creates a child process; its variables die with it. Sourcing runs the file in" >&2
+    echo "your current shell instead, so the changes survive." >&2
+
+    # SAFETY: try `return` before `exit`, and never reach `exit` from a sourced file.
+    #
+    # `return` is only legal inside a function or a sourced file. In a sourced file it ends
+    # the file harmlessly; in an executed script it fails, the error is discarded, and
+    # execution falls through to `exit`.
+    #
+    # The order matters because the detection above is a heuristic over shell internals. If it
+    # is ever wrong again - a new shell, a new version, an invocation nobody anticipated - the
+    # worst outcome is a spurious message, not a closed terminal. A guard that can kill the
+    # user's session when it misfires is worse than no guard.
+    return 64 2>/dev/null
+    exit 64
+fi
+
+# -----------------------------------------------------------------------------------------
+# From here on the file is running inside YOUR shell.
+#
+# That means `exit` would close your terminal. Every early return below uses `return`, which
+# ends the sourced file without ending the shell. This is the single most important rule when
+# writing a script meant to be sourced.
+# -----------------------------------------------------------------------------------------
+
+# A local helper. Defined with the `_edgex_` prefix so it does not collide with anything else
+# in your shell, and removed again at the end of the file.
+_edgex_list() {
+    # printf is preferred over echo for anything with formatting: echo's handling of escapes
+    # and leading dashes varies between shells, printf's does not.
+    printf '  %-16s %s\n' "hailo"   "$EDGEX_VENV_ROOT/edgex-hailo"
+    printf '  %-16s %s\n' "edgetpu" "$EDGEX_VENV_ROOT/edgex-tpu"
+    printf '  %-16s %s\n' "tf28"    "$EDGEX_VENV_ROOT/edgetpu-tflite-28"
+}
+
+_edgex_current() {
+    # ${VAR:-} guards against the variable being unset. Without the :- an unset variable under
+    # `set -u` would abort the shell, which in a sourced file means your session.
+    if [ -n "${VIRTUAL_ENV:-}" ]; then
+        printf 'active: %s\n' "$VIRTUAL_ENV"
+    else
+        printf 'active: none\n'
+    fi
+}
+
+# -----------------------------------------------------------------------------------------
+# Resolve the requested name to a directory.
+#
+# "$1" is the first argument. ${1:-} supplies an empty string when there is no argument, so
+# the case below can match it rather than erroring.
+#
+# Several patterns may share one branch: `tpu|edgetpu|coral)` matches any of the three. This
+# is how you give an option aliases without extra code.
+# -----------------------------------------------------------------------------------------
+_edgex_target=""
+
+case "${1:-}" in
+    hailo|h)
+        _edgex_target="$EDGEX_VENV_ROOT/edgex-hailo"
+        ;;
+    edgetpu|tpu|coral)
+        _edgex_target="$EDGEX_VENV_ROOT/edgex-tpu"
+        ;;
+    tf28|edgetpu-tf2.8|tflite28|old)
+        _edgex_target="$EDGEX_VENV_ROOT/edgetpu-tflite-28"
+        ;;
+    off|none|deactivate)
+        # `command -v NAME` prints the path of NAME if it exists and returns non-zero if it
+        # does not. It is the portable way to ask "does this command exist?" - `which` is an
+        # external program whose behaviour varies between systems.
+        if command -v deactivate >/dev/null 2>&1; then
+            deactivate
+            printf 'deactivated\n'
+        else
+            printf 'no virtual environment is active\n'
+        fi
+        unset -f _edgex_list _edgex_current
+        unset _edgex_sourced _edgex_target
+        return 0
+        ;;
+    list|ls|-l|--list)
+        printf 'environments:\n'
+        _edgex_list
+        _edgex_current
+        unset -f _edgex_list _edgex_current
+        unset _edgex_sourced _edgex_target
+        return 0
+        ;;
+    "")
+        # No argument: report rather than guess.
+        _edgex_current
+        printf '\nusage: source scripts/env {hailo|edgetpu|tf28|off|list}\n'
+        _edgex_list
+        unset -f _edgex_list _edgex_current
+        unset _edgex_sourced _edgex_target
+        return 0
+        ;;
+    *)
+        printf 'unknown environment: %s\n\n' "$1" >&2
+        printf 'known environments:\n' >&2
+        _edgex_list >&2
+        unset -f _edgex_list _edgex_current
+        unset _edgex_sourced _edgex_target
+        return 2
+        ;;
+esac
+
+# -----------------------------------------------------------------------------------------
+# Check the environment is really there before touching the current one.
+#
+# [ -f PATH ] tests for a regular file; [ -d PATH ] for a directory. Always quote "$VAR" in a
+# test: unquoted, a path containing a space would split into two arguments and the test would
+# fail with a confusing syntax error.
+# -----------------------------------------------------------------------------------------
+_edgex_activate="$_edgex_target/bin/activate"
+
+if [ ! -f "$_edgex_activate" ]; then
+    printf 'no activate script at %s\n' "$_edgex_activate" >&2
+    printf 'create it with:  python3 -m venv %s\n' "$_edgex_target" >&2
+    unset -f _edgex_list _edgex_current
+    unset _edgex_sourced _edgex_target _edgex_activate
+    return 1
+fi
+
+# -----------------------------------------------------------------------------------------
+# Leave the current environment before entering the next.
+#
+# Activating one venv on top of another leaves both on PATH, and which python wins depends on
+# the order they were prepended. That is how you end up running one environment's interpreter
+# against another's packages - the class of confusion that produced the DisableCopyOnRead
+# failure, only harder to see.
+# -----------------------------------------------------------------------------------------
+if [ -n "${VIRTUAL_ENV:-}" ] && command -v deactivate >/dev/null 2>&1; then
+    printf 'leaving  %s\n' "$VIRTUAL_ENV"
+    deactivate
+fi
+
+# `source` the activate script. It is itself a shell script that edits PATH, sets VIRTUAL_ENV
+# and defines the `deactivate` function - which is why `deactivate` only exists once a venv is
+# active, and why this file must be sourced for any of it to stick.
+# shellcheck disable=SC1090
+. "$_edgex_activate"
+
+# -----------------------------------------------------------------------------------------
+# Confirm what actually happened, rather than what was asked for.
+#
+# $(...) is command substitution: run the command, substitute its output. Reporting the real
+# interpreter and version catches a venv that activated but is broken, which a simple
+# "switched to X" message would hide.
+# -----------------------------------------------------------------------------------------
+printf 'entered  %s\n' "${VIRTUAL_ENV:-<unset>}"
+printf '  python %s  (%s)\n' "$(python -V 2>&1 | awk '{print $2}')" "$(command -v python)"
+
+# Optional deeper probe, off by default because importing TensorFlow costs several seconds.
+#     source scripts/env tf28 --check
+if [ "${2:-}" = "--check" ]; then
+    python - <<'PY'
+import importlib
+for name in ("tensorflow", "numpy", "onnx", "torch"):
+    try:
+        print(f"  {name:12s} {getattr(importlib.import_module(name), '__version__', '?')}")
+    except Exception as exc:
+        print(f"  {name:12s} - {type(exc).__name__}")
+PY
+fi
+
+# -----------------------------------------------------------------------------------------
+# Clean up the names this file introduced.
+#
+# A sourced file leaves everything it defines behind in your shell. Removing the helpers keeps
+# your environment free of private names that would otherwise accumulate every time you
+# switch. `unset -f` removes functions, plain `unset` removes variables.
+# -----------------------------------------------------------------------------------------
+unset -f _edgex_list _edgex_current
+unset _edgex_sourced _edgex_target _edgex_activate
