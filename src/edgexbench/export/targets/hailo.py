@@ -159,7 +159,10 @@ class HailoTarget(ExportTarget):
                 str(source), ctx.model,
                 net_input_shapes={"input": [1, 3, ctx.resolution, ctx.resolution]},
                 start_node_names = ['input'],
-                end_node_names = ['output'],
+                # SqueezeNet's last Flatten Layer fails the phase,
+                # End the graph at last GlobalAveragePool layer instead,
+                # and move the remaininng Flatten computation to the host (CPU post processing)
+                end_node_names = ['output'] if 'squeezenet' not in ctx.model else ["/classifier/classifier.3/GlobalAveragePool"],
             )
         except Exception as exc:
             raise ExportError(f"[parse] {type(exc).__name__}: {exc}") from exc

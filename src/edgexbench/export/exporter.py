@@ -89,7 +89,7 @@ def build_parser() -> argparse.ArgumentParser:
                        help="use at most this many calibration images")
 
     hailo = ap.add_argument_group("hailo options")
-    hailo.add_argument("--optimization-level", type=int, default=1, choices=[0, 1, 2, 3, 4],
+    hailo.add_argument("--optimization-level", type=int, default=-100, choices=[0, 1, 2, 3, 4],
                        help="Hailo optimisation effort; higher is slower to compile")
     hailo.add_argument("--compression-level", type=int, default=0, choices=[0, 1, 2, 3,4,5],
                        help="Hailo compression effort; higher is more aggressive 4-bit quantization")
