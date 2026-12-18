@@ -135,7 +135,8 @@ class HailoTarget(ExportTarget):
 
         out_path = ctx.out_dir / f"{ctx.model}{self.artifact_suffix}"
         source = self._simplify(ctx)
-        optimization_level = int(ctx.option("optimization_level", 1))
+        optimization_level = int(ctx.option("optimization_level", -100))
+        compression_level = int(ctx.option("compression_level", 0))
 
         row: dict[str, Any] = {
             "precision": "int8",
@@ -143,6 +144,7 @@ class HailoTarget(ExportTarget):
             "calib_n": int(len(ctx.calibration)),
             "simplified": source != ctx.onnx_path,
             "optimization_level": optimization_level,
+            "compression_level": compression_level,
             "hailo_sdk_client": module_version("hailo_sdk_client"),
         }
 
@@ -175,7 +177,7 @@ class HailoTarget(ExportTarget):
         # the vendor default, and higher levels add bias correction and fine-tuning at the cost
         # of compile time. The default is kept because tuning it per model is exactly the
         # per-architecture adjustment the common track rules out.
-        script_lines = [f"model_optimization_flavor(optimization_level={optimization_level}, compression_level={ctx.option('compression_level')})"]
+        script_lines = [f"model_optimization_flavor(optimization_level={optimization_level}, compression_level={compression_level})"]
         extra = ctx.option("alls")
         if extra:
             script_lines += Path(extra).read_text().splitlines()
