@@ -34,6 +34,62 @@ from edgexbench.export.calibration import to_nchw_float
 DEFAULT_WORKSPACE_MB: int = 2048
 
 
+def engine_precision_census(engine, trt) -> dict[str, Any]:
+    """Count the precision the builder actually chose for each layer of a built engine.
+
+    Enabling the INT8 builder flag is permission, not instruction: TensorRT selects a
+    higher-precision kernel wherever that is faster or where no INT8 implementation exists. An
+    engine labelled int8 may therefore contain little or no INT8 arithmetic, and nothing in the
+    build log says so. This is the Jetson counterpart of the Edge TPU's mapped-operation
+    fraction - how much of the requested treatment the model actually received - and without it
+    a latency comparison across platforms rests on an assumption rather than a measurement.
+
+    NOTE: the counts are over post-fusion ENGINE layers, not ONNX nodes, so they are not
+    numerically comparable with the Edge TPU's operation counts. They answer the same question
+    in different units.
+
+    Args:
+        engine: A deserialised ICudaEngine, built with DETAILED profiling verbosity.
+        trt: The imported tensorrt module.
+
+    Returns:
+        Mapping with the layer count, the per-precision histogram and the INT8 share, or a
+        single error field when the inspector output cannot be read.
+    """
+    import json
+    from collections import Counter
+
+    try:
+        inspector = engine.create_engine_inspector()
+        info = json.loads(inspector.get_engine_information(trt.LayerInformationFormat.JSON))
+    except Exception as exc:
+        return {"precision_census_error": f"{type(exc).__name__}: {exc}"[:200]}
+
+    layers = info.get("Layers", info) if isinstance(info, dict) else info
+    if not isinstance(layers, list):
+        return {"precision_census_error": f"unexpected inspector payload: {type(layers).__name__}"}
+
+    counts: Counter = Counter()
+    for layer in layers:
+        if not isinstance(layer, dict):
+            # With LAYER_NAMES_ONLY verbosity each entry is a bare string. Counting these as
+            # unknown rather than failing makes the omission visible in the ledger.
+            counts["UNKNOWN"] += 1
+            continue
+        # NVIDIA state that new keys may be added to this payload in future releases, and the
+        # spelling has already varied, so several are tried before a layer is given up on.
+        value = (layer.get("Precision") or layer.get("ComputePrecision")
+                 or layer.get("OutputDataType") or "UNKNOWN")
+        counts[str(value).upper()] += 1
+
+    total = sum(counts.values())
+    int8 = sum(n for name, n in counts.items() if "INT8" in name)
+    return {"engine_layers": total,
+            "int8_layers": int8,
+            "int8_layer_frac": round(int8 / total, 4) if total else None,
+            "precision_mix": "; ".join(f"{k}={v}" for k, v in counts.most_common())}
+
+
 def _make_calibrator(trt, images: np.ndarray, cache_path: Path):
     """Build an INT8 calibrator that feeds the frozen calibration images.
 
@@ -185,22 +241,40 @@ class JetsonTarget(ExportTarget):
         Returns:
             Path of the simplified ONNX graph, or the original if simplification is unavailable.
         """
-        if ctx.option("no_simplify") or not have_module("onnxsim"):
-                    return ctx.onnx_path
+        # Recorded, and announced when skipped. Whether a graph was simplified changes what the
+        # parser sees, so an environment lacking onnxsim would silently produce artefacts that
+        # are not comparable with the rest - the same reporting the Edge TPU target does, so the
+        # two platforms' ledgers can be read against each other.
+        if ctx.option("no_simplify"):
+            ctx.measure(onnx_simplified=False, simplify_skipped="disabled by --no-simplify")
+            return ctx.onnx_path
+
+        if not have_module("onnxsim"):
+            print("      onnxsim is not installed; parsing the ORIGINAL graph. Artefacts from "
+                  "this run are not comparable with simplified ones (pip install onnxsim)")
+            ctx.measure(onnx_simplified=False, simplify_skipped="onnxsim not installed")
+            return ctx.onnx_path
+
         try:
             import onnx
             from onnxsim import simplify
 
             model, ok = simplify(onnx.load(str(ctx.onnx_path)))
             if not ok:
+                print("      onnxsim could not verify the simplified graph; using the original")
+                ctx.measure(onnx_simplified=False, simplify_skipped="onnxsim check failed")
                 return ctx.onnx_path
             out = ctx.work_path(f"{ctx.model}_simplified.onnx")
             onnx.save(model, str(out))
+            ctx.measure(onnx_simplified=True)
             return out
         except Exception as exc:
             print(f"      onnxsim skipped ({type(exc).__name__}); parsing the original graph")
+            ctx.measure(onnx_simplified=False,
+                        simplify_skipped=f"{type(exc).__name__}: {exc}"[:200])
             return ctx.onnx_path
-            
+
+
     def export(self, ctx: ExportContext) -> dict[str, Any]:
         """Build a TensorRT engine for one model.
 
@@ -236,6 +310,10 @@ class JetsonTarget(ExportTarget):
         config = builder.create_builder_config()
         workspace = int(ctx.option("workspace_mb", DEFAULT_WORKSPACE_MB))
         config.set_memory_pool_limit(trt.MemoryPoolType.WORKSPACE, workspace * (1 << 20))
+        # Must be set BEFORE the build, not after: the engine inspector can only report detail
+        # the engine was built to carry. Without this the per-layer precision census below
+        # returns layer names alone, and recovering it later means rebuilding every engine.
+        config.profiling_verbosity = trt.ProfilingVerbosity.DETAILED
 
         row: dict[str, Any] = {"precision": self.precision,
                                "tensorrt": trt.__version__,
@@ -254,10 +332,17 @@ class JetsonTarget(ExportTarget):
                 raise ExportError("INT8 requires a calibration set")
             config.int8_calibrator = _make_calibrator(trt, ctx.calibration, cache_path)
             row["calib_n"] = int(len(ctx.calibration))
+            # The engine labelled "int8" is built with two precisions enabled. Recording the
+            # flags rather than only the label keeps the artefact honest about what was asked
+            # for, separately from the census below which records what was granted.
+            row["builder_flags"] = "INT8+FP16"
         elif self.precision == "fp16":
             if not builder.platform_has_fast_fp16:
                 raise ExportError("this platform reports no fast FP16 support")
             config.set_flag(trt.BuilderFlag.FP16)
+            row["builder_flags"] = "FP16"
+        else:
+            row["builder_flags"] = "FP32"
 
         serialised = builder.build_serialized_network(network, config)
         if serialised is None:
@@ -274,6 +359,11 @@ class JetsonTarget(ExportTarget):
              "dtype": str(engine.get_tensor_dtype(n)),
              "mode": str(engine.get_tensor_mode(n))}
             for i in range(engine.num_io_tensors)]
+
+        # What the builder actually chose, as distinct from what was permitted above.
+        census = engine_precision_census(engine, trt)
+        row.update(census)
+        ctx.measure(**census)
         if cache_path.exists():
             row["calibration_cache"] = cache_path.name
 
@@ -284,5 +374,13 @@ class JetsonTarget(ExportTarget):
             # Stating this is necessary when the numbers are compared across platforms.
             row["precision_note"] = ("TensorRT INT8 is mixed precision: the builder keeps some "
                                      "layers in FP16 or FP32 where that is faster or where "
-                                     "INT8 is unsupported for them")
+                                     "INT8 is unsupported for them. See int8_layer_frac for "
+                                     "the share it actually chose on this model.")
+            frac = census.get("int8_layer_frac")
+            # Loud, because an engine built with the INT8 flag can contain almost no INT8 and
+            # nothing else in the build reports it. A latency read as "INT8 performance" when
+            # the engine is mostly FP16 would be wrong in a way no later analysis recovers.
+            if frac is not None and frac < 0.5:
+                row["warning"] = (f"only {frac:.0%} of engine layers were built in INT8; this "
+                                  f"engine's latency is not an INT8 measurement")
         return row
