@@ -175,7 +175,7 @@ class HailoTarget(ExportTarget):
         # the vendor default, and higher levels add bias correction and fine-tuning at the cost
         # of compile time. The default is kept because tuning it per model is exactly the
         # per-architecture adjustment the common track rules out.
-        script_lines = [f"model_optimization_flavor(optimization_level={optimization_level})"]
+        script_lines = [f"model_optimization_flavor(optimization_level={optimization_level}, compression_level={ctx.option('compression_level')})"]
         extra = ctx.option("alls")
         if extra:
             script_lines += Path(extra).read_text().splitlines()
