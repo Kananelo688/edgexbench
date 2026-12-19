@@ -274,7 +274,6 @@ class JetsonTarget(ExportTarget):
                         simplify_skipped=f"{type(exc).__name__}: {exc}"[:200])
             return ctx.onnx_path
 
-
     def export(self, ctx: ExportContext) -> dict[str, Any]:
         """Build a TensorRT engine for one model.
 
@@ -300,15 +299,22 @@ class JetsonTarget(ExportTarget):
         # An explicit batch dimension is required for graphs sourced from ONNX; the implicit
         # path is legacy and does not accept them.
         flag = 1 << int(trt.NetworkDefinitionCreationFlag.EXPLICIT_BATCH)
+        
         network = builder.create_network(flag)
+        
         parser = trt.OnnxParser(network, logger)
+        
         onnx_path = self._simplify(ctx)
+        print(f"      parsing ONNX graph {onnx_path}...", flush = True)
         if not parser.parse(onnx_path.read_bytes()):
             errors = "; ".join(str(parser.get_error(i)) for i in range(parser.num_errors))
             raise ExportError(f"[parse] TensorRT rejected the graph: {errors[:500]}")
 
+        print(f"      configuring builder parameters for TensorRT...", flush = True)
         config = builder.create_builder_config()
+        
         workspace = int(ctx.option("workspace_mb", DEFAULT_WORKSPACE_MB))
+        
         config.set_memory_pool_limit(trt.MemoryPoolType.WORKSPACE, workspace * (1 << 20))
         # Must be set BEFORE the build, not after: the engine inspector can only report detail
         # the engine was built to carry. Without this the per-layer precision census below
@@ -319,6 +325,7 @@ class JetsonTarget(ExportTarget):
                                "tensorrt": trt.__version__,
                                "n_layers": network.num_layers,
                                "workspace_mb": workspace}
+        
         cache_path = out_path.with_suffix(".cache")
 
         if self.precision == "int8":
@@ -330,20 +337,26 @@ class JetsonTarget(ExportTarget):
             config.set_flag(trt.BuilderFlag.FP16)
             if ctx.calibration is None:
                 raise ExportError("INT8 requires a calibration set")
+            
             config.int8_calibrator = _make_calibrator(trt, ctx.calibration, cache_path)
+            
             row["calib_n"] = int(len(ctx.calibration))
             # The engine labelled "int8" is built with two precisions enabled. Recording the
             # flags rather than only the label keeps the artefact honest about what was asked
             # for, separately from the census below which records what was granted.
             row["builder_flags"] = "INT8+FP16"
+        
         elif self.precision == "fp16":
             if not builder.platform_has_fast_fp16:
                 raise ExportError("this platform reports no fast FP16 support")
             config.set_flag(trt.BuilderFlag.FP16)
             row["builder_flags"] = "FP16"
+        
+        
         else:
             row["builder_flags"] = "FP32"
 
+        print(f"      building TensorRT engine {out_path}... This might take few minutes", flush = True)
         serialised = builder.build_serialized_network(network, config)
         if serialised is None:
             raise ExportError("[build] TensorRT returned no engine; rerun with a verbose logger")
@@ -351,6 +364,7 @@ class JetsonTarget(ExportTarget):
 
         # Deserialise once to read back what was actually built. Confirming the shapes catches
         # a wrong resolution before it costs a whole benchmark run.
+        print(f"      deserialising TensorRT engine {out_path} to inspect its I/O...", flush = True)
         runtime = trt.Runtime(logger)
         engine = runtime.deserialize_cuda_engine(serialised)
         row["io"] = [
@@ -367,8 +381,7 @@ class JetsonTarget(ExportTarget):
         if cache_path.exists():
             row["calibration_cache"] = cache_path.name
 
-        row["portability"] = ("NOT PORTABLE: valid only for this GPU architecture, TensorRT "
-                              "version, CUDA version and driver")
+        row["portability"] = ("NOT PORTABLE: valid only for this GPU architecture")
         if self.precision == "int8":
             # Unlike the Edge TPU and Hailo, which are integer-only, TensorRT chooses per layer.
             # Stating this is necessary when the numbers are compared across platforms.
