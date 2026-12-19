@@ -1,7 +1,7 @@
 {
   "target": "jetson",
   "task": "classification",
-  "run_at": "2026-12-19 07:30:55",
+  "run_at": "2026-12-19 23:32:54",
   "toolchain": {
     "tensorrt": "10.3.0",
     "machine": "aarch64",
@@ -288,7 +288,7 @@
   "options": {
     "target": "jetson",
     "task": "classification",
-    "only": "None",
+    "only": "['ghostnet_100']",
     "force": "[]",
     "force_all": "False",
     "stop": "None",
@@ -312,22 +312,7 @@
     "dry_run": "False"
   },
   "models_built": [
-    "efficientnet_b0",
-    "efficientnet_lite0",
-    "ghostnet_100",
-    "ghostnetv2_100",
-    "ghostnetv3_100",
-    "mobilenetv1_100",
-    "mobilenetv2_100",
-    "mobilenetv3_large_100",
-    "mobilenetv3_small_100",
-    "mobilenetv4_conv_small",
-    "mobilenetv4_hybrid_medium",
-    "shufflenet_v2_x1_0",
-    "shufflenetv1_1_0x_g3",
-    "shufflenetv1_1_0x_g3_ungrouped",
-    "squeezenet1_0",
-    "squeezenet1_1"
+    "ghostnet_100"
   ],
   "models_stopped": {},
   "models_failed": {}

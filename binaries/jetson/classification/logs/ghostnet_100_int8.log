@@ -1,0 +1,287 @@
+[INFO] [MemUsageChange] Init CUDA: CPU +2, GPU +0, now: CPU 75, GPU 1938 (MiB)
+[INFO] [MemUsageChange] Init builder kernel library: CPU +927, GPU +1080, now: CPU 1045, GPU 3063 (MiB)
+[INFO] Perform graph optimization on calibration graph.
+[INFO] Local timing cache in use. Profiling results in this builder pass will not be stored.
+[INFO] Detected 1 inputs and 1 output network tensors.
+[INFO] Total Host Persistent Memory: 484752
+[INFO] Total Device Persistent Memory: 101888
+[INFO] Total Scratch Memory: 512
+[INFO] [BlockAssignment] Started assigning block shifts. This will take 243 steps to complete.
+[INFO] [BlockAssignment] Algorithm ShiftNTopDown took 39.904ms to assign 6 blocks to 243 nodes requiring 6724096 bytes.
+[INFO] Total Activation Memory: 6724096
+[INFO] Total Weights Memory: 16139776
+[INFO] Engine generation completed in 9.10591 seconds.
+[INFO] [MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +6, now: CPU 0, GPU 22 (MiB)
+[INFO] Starting Calibration.
+[INFO]   Calibrated batch 0 in 0.31006 seconds.
+[INFO]   Calibrated batch 1 in 0.266614 seconds.
+[INFO]   Calibrated batch 2 in 0.263493 seconds.
+[INFO]   Calibrated batch 3 in 0.267672 seconds.
+[INFO]   Calibrated batch 4 in 0.270544 seconds.
+[INFO]   Calibrated batch 5 in 0.291202 seconds.
+[INFO]   Calibrated batch 6 in 0.308208 seconds.
+[INFO]   Calibrated batch 7 in 0.306195 seconds.
+[INFO]   Calibrated batch 8 in 0.30236 seconds.
+[INFO]   Calibrated batch 9 in 0.301185 seconds.
+[INFO]   Calibrated batch 10 in 0.303049 seconds.
+[INFO]   Calibrated batch 11 in 0.30824 seconds.
+[INFO]   Calibrated batch 12 in 0.300381 seconds.
+[INFO]   Calibrated batch 13 in 0.298989 seconds.
+[INFO]   Calibrated batch 14 in 0.301754 seconds.
+[INFO]   Calibrated batch 15 in 0.299553 seconds.
+[INFO]   Calibrated batch 16 in 0.300255 seconds.
+[INFO]   Calibrated batch 17 in 0.29447 seconds.
+[INFO]   Calibrated batch 18 in 0.299162 seconds.
+[INFO]   Calibrated batch 19 in 0.302096 seconds.
+[INFO]   Calibrated batch 20 in 0.305062 seconds.
+[INFO]   Calibrated batch 21 in 0.299955 seconds.
+[INFO]   Calibrated batch 22 in 0.302927 seconds.
+[INFO]   Calibrated batch 23 in 0.306819 seconds.
+[INFO]   Calibrated batch 24 in 0.302397 seconds.
+[INFO]   Calibrated batch 25 in 0.303611 seconds.
+[INFO]   Calibrated batch 26 in 0.307698 seconds.
+[INFO]   Calibrated batch 27 in 0.306542 seconds.
+[INFO]   Calibrated batch 28 in 0.303109 seconds.
+[INFO]   Calibrated batch 29 in 0.303595 seconds.
+[INFO]   Calibrated batch 30 in 0.304988 seconds.
+[INFO]   Calibrated batch 31 in 0.304829 seconds.
+[INFO]   Calibrated batch 32 in 0.305117 seconds.
+[INFO]   Calibrated batch 33 in 0.303502 seconds.
+[INFO]   Calibrated batch 34 in 0.310091 seconds.
+[INFO]   Calibrated batch 35 in 0.297998 seconds.
+[INFO]   Calibrated batch 36 in 0.30284 seconds.
+[INFO]   Calibrated batch 37 in 0.299188 seconds.
+[INFO]   Calibrated batch 38 in 0.303637 seconds.
+[INFO]   Calibrated batch 39 in 0.3063 seconds.
+[INFO]   Calibrated batch 40 in 0.301727 seconds.
+[INFO]   Calibrated batch 41 in 0.304036 seconds.
+[INFO]   Calibrated batch 42 in 0.300219 seconds.
+[INFO]   Calibrated batch 43 in 0.309147 seconds.
+[INFO]   Calibrated batch 44 in 0.302903 seconds.
+[INFO]   Calibrated batch 45 in 0.306329 seconds.
+[INFO]   Calibrated batch 46 in 0.301168 seconds.
+[INFO]   Calibrated batch 47 in 0.304755 seconds.
+[INFO]   Calibrated batch 48 in 0.305133 seconds.
+[INFO]   Calibrated batch 49 in 0.304409 seconds.
+[INFO]   Calibrated batch 50 in 0.302268 seconds.
+[INFO]   Calibrated batch 51 in 0.305018 seconds.
+[INFO]   Calibrated batch 52 in 0.297311 seconds.
+[INFO]   Calibrated batch 53 in 0.301986 seconds.
+[INFO]   Calibrated batch 54 in 0.299889 seconds.
+[INFO]   Calibrated batch 55 in 0.306409 seconds.
+[INFO]   Calibrated batch 56 in 0.297916 seconds.
+[INFO]   Calibrated batch 57 in 0.303252 seconds.
+[INFO]   Calibrated batch 58 in 0.298751 seconds.
+[INFO]   Calibrated batch 59 in 0.304431 seconds.
+[INFO]   Calibrated batch 60 in 0.304029 seconds.
+[INFO]   Calibrated batch 61 in 0.306117 seconds.
+[INFO]   Calibrated batch 62 in 0.302778 seconds.
+[INFO]   Calibrated batch 63 in 0.306317 seconds.
+[INFO]   Calibrated batch 64 in 0.30285 seconds.
+[INFO]   Calibrated batch 65 in 0.301 seconds.
+[INFO]   Calibrated batch 66 in 0.301932 seconds.
+[INFO]   Calibrated batch 67 in 0.301617 seconds.
+[INFO]   Calibrated batch 68 in 0.306337 seconds.
+[INFO]   Calibrated batch 69 in 0.30685 seconds.
+[INFO]   Calibrated batch 70 in 0.307365 seconds.
+[INFO]   Calibrated batch 71 in 0.307801 seconds.
+[INFO]   Calibrated batch 72 in 0.300191 seconds.
+[INFO]   Calibrated batch 73 in 0.316078 seconds.
+[INFO]   Calibrated batch 74 in 0.311737 seconds.
+[INFO]   Calibrated batch 75 in 0.305359 seconds.
+[INFO]   Calibrated batch 76 in 0.301374 seconds.
+[INFO]   Calibrated batch 77 in 0.306068 seconds.
+[INFO]   Calibrated batch 78 in 0.300907 seconds.
+[INFO]   Calibrated batch 79 in 0.306949 seconds.
+[INFO]   Calibrated batch 80 in 0.302695 seconds.
+[INFO]   Calibrated batch 81 in 0.303473 seconds.
+[INFO]   Calibrated batch 82 in 0.306269 seconds.
+[INFO]   Calibrated batch 83 in 0.301501 seconds.
+[INFO]   Calibrated batch 84 in 0.303934 seconds.
+[INFO]   Calibrated batch 85 in 0.306621 seconds.
+[INFO]   Calibrated batch 86 in 0.302514 seconds.
+[INFO]   Calibrated batch 87 in 0.305682 seconds.
+[INFO]   Calibrated batch 88 in 0.299591 seconds.
+[INFO]   Calibrated batch 89 in 0.304204 seconds.
+[INFO]   Calibrated batch 90 in 0.301895 seconds.
+[INFO]   Calibrated batch 91 in 0.307471 seconds.
+[INFO]   Calibrated batch 92 in 0.306972 seconds.
+[INFO]   Calibrated batch 93 in 0.306642 seconds.
+[INFO]   Calibrated batch 94 in 0.303856 seconds.
+[INFO]   Calibrated batch 95 in 0.304976 seconds.
+[INFO]   Calibrated batch 96 in 0.30228 seconds.
+[INFO]   Calibrated batch 97 in 0.303812 seconds.
+[INFO]   Calibrated batch 98 in 0.309477 seconds.
+[INFO]   Calibrated batch 99 in 0.304974 seconds.
+[INFO]   Calibrated batch 100 in 0.30221 seconds.
+[INFO]   Calibrated batch 101 in 0.304309 seconds.
+[INFO]   Calibrated batch 102 in 0.30431 seconds.
+[INFO]   Calibrated batch 103 in 0.302511 seconds.
+[INFO]   Calibrated batch 104 in 0.298003 seconds.
+[INFO]   Calibrated batch 105 in 0.301426 seconds.
+[INFO]   Calibrated batch 106 in 0.298663 seconds.
+[INFO]   Calibrated batch 107 in 0.304325 seconds.
+[INFO]   Calibrated batch 108 in 0.30267 seconds.
+[INFO]   Calibrated batch 109 in 0.305869 seconds.
+[INFO]   Calibrated batch 110 in 0.300058 seconds.
+[INFO]   Calibrated batch 111 in 0.301942 seconds.
+[INFO]   Calibrated batch 112 in 0.304472 seconds.
+[INFO]   Calibrated batch 113 in 0.306188 seconds.
+[INFO]   Calibrated batch 114 in 0.300629 seconds.
+[INFO]   Calibrated batch 115 in 0.304268 seconds.
+[INFO]   Calibrated batch 116 in 0.30089 seconds.
+[INFO]   Calibrated batch 117 in 0.300356 seconds.
+[INFO]   Calibrated batch 118 in 0.299303 seconds.
+[INFO]   Calibrated batch 119 in 0.304497 seconds.
+[INFO]   Calibrated batch 120 in 0.300048 seconds.
+[INFO]   Calibrated batch 121 in 0.299771 seconds.
+[INFO]   Calibrated batch 122 in 0.302066 seconds.
+[INFO]   Calibrated batch 123 in 0.301687 seconds.
+[INFO]   Calibrated batch 124 in 0.306488 seconds.
+[INFO]   Calibrated batch 125 in 0.305311 seconds.
+[INFO]   Calibrated batch 126 in 0.301605 seconds.
+[INFO]   Calibrated batch 127 in 0.303418 seconds.
+[INFO]   Calibrated batch 128 in 0.301086 seconds.
+[INFO]   Calibrated batch 129 in 0.308023 seconds.
+[INFO]   Calibrated batch 130 in 0.306735 seconds.
+[INFO]   Calibrated batch 131 in 0.302009 seconds.
+[INFO]   Calibrated batch 132 in 0.309502 seconds.
+[INFO]   Calibrated batch 133 in 0.300894 seconds.
+[INFO]   Calibrated batch 134 in 0.310921 seconds.
+[INFO]   Calibrated batch 135 in 0.30134 seconds.
+[INFO]   Calibrated batch 136 in 0.310896 seconds.
+[INFO]   Calibrated batch 137 in 0.301937 seconds.
+[INFO]   Calibrated batch 138 in 0.304026 seconds.
+[INFO]   Calibrated batch 139 in 0.3028 seconds.
+[INFO]   Calibrated batch 140 in 0.299071 seconds.
+[INFO]   Calibrated batch 141 in 0.303824 seconds.
+[INFO]   Calibrated batch 142 in 0.303011 seconds.
+[INFO]   Calibrated batch 143 in 0.304685 seconds.
+[INFO]   Calibrated batch 144 in 0.303031 seconds.
+[INFO]   Calibrated batch 145 in 0.303766 seconds.
+[INFO]   Calibrated batch 146 in 0.301622 seconds.
+[INFO]   Calibrated batch 147 in 0.301203 seconds.
+[INFO]   Calibrated batch 148 in 0.302386 seconds.
+[INFO]   Calibrated batch 149 in 0.303218 seconds.
+[INFO]   Calibrated batch 150 in 0.305202 seconds.
+[INFO]   Calibrated batch 151 in 0.301181 seconds.
+[INFO]   Calibrated batch 152 in 0.300791 seconds.
+[INFO]   Calibrated batch 153 in 0.306419 seconds.
+[INFO]   Calibrated batch 154 in 0.3067 seconds.
+[INFO]   Calibrated batch 155 in 0.304966 seconds.
+[INFO]   Calibrated batch 156 in 0.304137 seconds.
+[INFO]   Calibrated batch 157 in 0.299146 seconds.
+[INFO]   Calibrated batch 158 in 0.305198 seconds.
+[INFO]   Calibrated batch 159 in 0.303073 seconds.
+[INFO]   Calibrated batch 160 in 0.304176 seconds.
+[INFO]   Calibrated batch 161 in 0.30293 seconds.
+[INFO]   Calibrated batch 162 in 0.299394 seconds.
+[INFO]   Calibrated batch 163 in 0.303354 seconds.
+[INFO]   Calibrated batch 164 in 0.306701 seconds.
+[INFO]   Calibrated batch 165 in 0.306349 seconds.
+[INFO]   Calibrated batch 166 in 0.302337 seconds.
+[INFO]   Calibrated batch 167 in 0.303829 seconds.
+[INFO]   Calibrated batch 168 in 0.300234 seconds.
+[INFO]   Calibrated batch 169 in 0.302715 seconds.
+[INFO]   Calibrated batch 170 in 0.300345 seconds.
+[INFO]   Calibrated batch 171 in 0.302147 seconds.
+[INFO]   Calibrated batch 172 in 0.30128 seconds.
+[INFO]   Calibrated batch 173 in 0.305628 seconds.
+[INFO]   Calibrated batch 174 in 0.304753 seconds.
+[INFO]   Calibrated batch 175 in 0.298948 seconds.
+[INFO]   Calibrated batch 176 in 0.300355 seconds.
+[INFO]   Calibrated batch 177 in 0.305776 seconds.
+[INFO]   Calibrated batch 178 in 0.307892 seconds.
+[INFO]   Calibrated batch 179 in 0.303124 seconds.
+[INFO]   Calibrated batch 180 in 0.302432 seconds.
+[INFO]   Calibrated batch 181 in 0.309369 seconds.
+[INFO]   Calibrated batch 182 in 0.300541 seconds.
+[INFO]   Calibrated batch 183 in 0.307026 seconds.
+[INFO]   Calibrated batch 184 in 0.301138 seconds.
+[INFO]   Calibrated batch 185 in 0.30158 seconds.
+[INFO]   Calibrated batch 186 in 0.304689 seconds.
+[INFO]   Calibrated batch 187 in 0.300486 seconds.
+[INFO]   Calibrated batch 188 in 0.30176 seconds.
+[INFO]   Calibrated batch 189 in 0.304332 seconds.
+[INFO]   Calibrated batch 190 in 0.305211 seconds.
+[INFO]   Calibrated batch 191 in 0.300609 seconds.
+[INFO]   Calibrated batch 192 in 0.30074 seconds.
+[INFO]   Calibrated batch 193 in 0.314814 seconds.
+[INFO]   Calibrated batch 194 in 0.303828 seconds.
+[INFO]   Calibrated batch 195 in 0.301623 seconds.
+[INFO]   Calibrated batch 196 in 0.30141 seconds.
+[INFO]   Calibrated batch 197 in 0.299435 seconds.
+[INFO]   Calibrated batch 198 in 0.302006 seconds.
+[INFO]   Calibrated batch 199 in 0.300616 seconds.
+[INFO]   Calibrated batch 200 in 0.302774 seconds.
+[INFO]   Calibrated batch 201 in 0.302833 seconds.
+[INFO]   Calibrated batch 202 in 0.300683 seconds.
+[INFO]   Calibrated batch 203 in 0.302378 seconds.
+[INFO]   Calibrated batch 204 in 0.30075 seconds.
+[INFO]   Calibrated batch 205 in 0.302193 seconds.
+[INFO]   Calibrated batch 206 in 0.302206 seconds.
+[INFO]   Calibrated batch 207 in 0.303419 seconds.
+[INFO]   Calibrated batch 208 in 0.301746 seconds.
+[INFO]   Calibrated batch 209 in 0.300993 seconds.
+[INFO]   Calibrated batch 210 in 0.299863 seconds.
+[INFO]   Calibrated batch 211 in 0.29918 seconds.
+[INFO]   Calibrated batch 212 in 0.298772 seconds.
+[INFO]   Calibrated batch 213 in 0.304153 seconds.
+[INFO]   Calibrated batch 214 in 0.302259 seconds.
+[INFO]   Calibrated batch 215 in 0.310992 seconds.
+[INFO]   Calibrated batch 216 in 0.299437 seconds.
+[INFO]   Calibrated batch 217 in 0.300496 seconds.
+[INFO]   Calibrated batch 218 in 0.30196 seconds.
+[INFO]   Calibrated batch 219 in 0.304952 seconds.
+[INFO]   Calibrated batch 220 in 0.310603 seconds.
+[INFO]   Calibrated batch 221 in 0.303083 seconds.
+[INFO]   Calibrated batch 222 in 0.312229 seconds.
+[INFO]   Calibrated batch 223 in 0.307544 seconds.
+[INFO]   Calibrated batch 224 in 0.302628 seconds.
+[INFO]   Calibrated batch 225 in 0.302447 seconds.
+[INFO]   Calibrated batch 226 in 0.302169 seconds.
+[INFO]   Calibrated batch 227 in 0.301612 seconds.
+[INFO]   Calibrated batch 228 in 0.300031 seconds.
+[INFO]   Calibrated batch 229 in 0.301737 seconds.
+[INFO]   Calibrated batch 230 in 0.308207 seconds.
+[INFO]   Calibrated batch 231 in 0.300489 seconds.
+[INFO]   Calibrated batch 232 in 0.301609 seconds.
+[INFO]   Calibrated batch 233 in 0.301841 seconds.
+[INFO]   Calibrated batch 234 in 0.304165 seconds.
+[INFO]   Calibrated batch 235 in 0.302368 seconds.
+[INFO]   Calibrated batch 236 in 0.300128 seconds.
+[INFO]   Calibrated batch 237 in 0.299875 seconds.
+[INFO]   Calibrated batch 238 in 0.299976 seconds.
+[INFO]   Calibrated batch 239 in 0.299299 seconds.
+[INFO]   Calibrated batch 240 in 0.299134 seconds.
+[INFO]   Calibrated batch 241 in 0.302863 seconds.
+[INFO]   Calibrated batch 242 in 0.302972 seconds.
+[INFO]   Calibrated batch 243 in 0.322124 seconds.
+[INFO]   Calibrated batch 244 in 0.305723 seconds.
+[INFO]   Calibrated batch 245 in 0.301592 seconds.
+[INFO]   Calibrated batch 246 in 0.335897 seconds.
+[INFO]   Calibrated batch 247 in 0.299785 seconds.
+[INFO]   Calibrated batch 248 in 0.299619 seconds.
+[INFO]   Calibrated batch 249 in 0.300046 seconds.
+[INFO]   Calibrated batch 250 in 0.301496 seconds.
+[INFO]   Calibrated batch 251 in 0.302887 seconds.
+[INFO]   Calibrated batch 252 in 0.303126 seconds.
+[INFO]   Calibrated batch 253 in 0.300289 seconds.
+[INFO]   Calibrated batch 254 in 0.300474 seconds.
+[INFO]   Calibrated batch 255 in 0.302755 seconds.
+[INFO]   Post Processing Calibration data in 52.3909 seconds.
+[INFO] Calibration completed in 139.534 seconds.
+[INFO] Writing Calibration Cache for calibrator: TRT-100300-EntropyCalibration2
+[INFO] Local timing cache in use. Profiling results in this builder pass will not be stored.
+[INFO] Detected 1 inputs and 1 output network tensors.
+[INFO] Total Host Persistent Memory: 561632
+[INFO] Total Device Persistent Memory: 94720
+[INFO] Total Scratch Memory: 4096
+[INFO] [BlockAssignment] Started assigning block shifts. This will take 195 steps to complete.
+[INFO] [BlockAssignment] Algorithm ShiftNTopDown took 36.2085ms to assign 6 blocks to 195 nodes requiring 2107904 bytes.
+[INFO] Total Activation Memory: 2107392
+[INFO] Total Weights Memory: 7310852
+[INFO] Engine generation completed in 313.77 seconds.
+[INFO] [MemUsageStats] Peak memory usage of TRT CPU/GPU memory allocators: CPU 4 MiB, GPU 26 MiB
+[INFO] [MemUsageStats] Peak memory usage during Engine building and serialization: CPU: 2130 MiB
+[INFO] Loaded engine size: 8 MiB
