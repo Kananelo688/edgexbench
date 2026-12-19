@@ -85,6 +85,12 @@ def _import_tensorrt() -> Any:
     Deferred so that --help and argument errors work on a machine without
     TensorRT installed, which is most machines that will read this repository.
 
+    SAFETY: this raises rather than exiting. A library function that calls
+    sys.exit raises SystemExit, which derives from BaseException and so passes
+    straight through the `except Exception` guards that are meant to turn one
+    unreadable engine into one recorded error. Translating the failure into a
+    message belongs to main(), not here.
+
     Args:
         None.
 
@@ -92,19 +98,18 @@ def _import_tensorrt() -> Any:
         The imported `tensorrt` module.
 
     Raises:
-        SystemExit: If the bindings are not importable, with a message naming
+        ImportError: If the bindings are not importable, with a message naming
             the usual cause on JetPack (a venv created without
             --system-site-packages cannot see /usr/lib/python3/dist-packages).
     """
     try:
         import tensorrt  # noqa: PLC0415 - deliberately deferred
     except ImportError as exc:
-        sys.exit(
-            f"tensorrt is not importable: {exc}\n"
-            "On JetPack the bindings are installed by dpkg into "
-            "/usr/lib/python3/dist-packages and are invisible to a venv created "
-            "without --system-site-packages."
-        )
+        raise ImportError(
+            f"tensorrt is not importable: {exc}. On JetPack the bindings are "
+            "installed by dpkg into /usr/lib/python3/dist-packages and are "
+            "invisible to a venv created without --system-site-packages."
+        ) from exc
     return tensorrt
 
 
@@ -485,6 +490,14 @@ def main(argv: list[str] | None = None) -> int:
         None.
     """
     args = parse_args(argv)
+
+    # Checked once, up front: without the bindings every engine would report the
+    # same error, which is noise rather than a measurement.
+    try:
+        _import_tensorrt()
+    except ImportError as exc:
+        print(exc, file=sys.stderr)
+        return 1
 
     if args.per_layer:
         dump_layers(Path(args.per_layer), args.non_int8_only)
