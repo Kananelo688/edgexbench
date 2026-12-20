@@ -28,18 +28,19 @@ DATE-CREATED:   2026-12-20
 from __future__ import annotations
 
 import csv
+import json
 import os
 import time
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Callable, Iterable, Sequence
 
 import numpy as np
 
 from edgexbench.bench import telemetry
-from edgexbench.bench.runner import (MeasurementProtocol, Runner, RunnerError, Timing,
-                                     check_comparability, format_clashes, host_description,
-                                     peak_rss_bytes, reset_peak_rss)
+from edgexbench.bench.runner import (PROTOCOL_FILENAME, MeasurementProtocol, Runner,
+                                     RunnerError, Timing, check_comparability, format_clashes,
+                                     host_description, peak_rss_bytes, reset_peak_rss)
 
 # Name of each platform's results file. One per platform directory; platforms never share.
 LEDGER_FILENAME: str = "bench_log.csv"
@@ -51,6 +52,50 @@ KEY_FIELDS: tuple[str, str] = ("model", "protocol_digest")
 
 class BenchmarkError(RuntimeError):
     """Raised when a measurement cannot be taken under the stated protocol."""
+
+
+def record_protocol(protocol: MeasurementProtocol, directory: Path,
+                    filename: str = PROTOCOL_FILENAME) -> Path:
+    """Record a protocol without displacing the directory's established one.
+
+    The canonical protocol of a results directory is the FIRST one established there. A run
+    admitted under --allow-protocol-mismatch is by definition divergent, and if it overwrote the
+    canonical record then the next conforming run would be flagged against the override — the
+    gate would end up enforcing the exception. Divergent protocols are therefore written
+    alongside, under a digest-suffixed name that the comparability scan does not look at, so
+    nothing is lost and nothing is poisoned.
+
+    Args:
+        protocol: The protocol used for this run.
+        directory: The platform's results directory.
+        filename: Canonical record name for this kind of measurement.
+
+    Returns:
+        Path of the record actually written.
+
+    Raises:
+        OSError: If the record cannot be written.
+    """
+    directory.mkdir(parents=True, exist_ok=True)
+    canonical = directory / filename
+    if canonical.exists():
+        try:
+            established = MeasurementProtocol.load(canonical)
+        except (OSError, ValueError):
+            established = None
+        if established is not None and established.digest() != protocol.digest():
+            divergent = directory / f"{Path(filename).stem}.{protocol.digest()}.json"
+            divergent.write_text(
+                json.dumps(asdict(protocol) | {"digest": protocol.digest(),
+                                               "divergent_from": established.digest()},
+                           indent=2),
+                encoding="utf-8")
+            return divergent
+
+    canonical.write_text(
+        json.dumps(asdict(protocol) | {"digest": protocol.digest()}, indent=2),
+        encoding="utf-8")
+    return canonical
 
 
 # ---------------------------------------------------------------------------------------------
@@ -440,7 +485,7 @@ def run_sweep(runners: dict[str, Runner], pool: np.ndarray, protocol: Measuremen
     print(f"  power    : {sampler.name} — {reason}" if usable
           else f"  power    : unavailable — {reason}", flush=True)
 
-    protocol.record(out_dir)
+    record_protocol(protocol, out_dir)
     ledger = ResultLedger(out_dir / LEDGER_FILENAME)
     host = host_description()
 
