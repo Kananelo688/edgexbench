@@ -114,40 +114,55 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     protocol = parser.add_argument_group("measurement protocol (defines the experiment)")
     protocol.add_argument("--warmup", type=int, default=50,
                           help="inferences discarded before timing (default: %(default)s)")
+    
     protocol.add_argument("--iterations", type=int, default=300,
                           help="timed inferences (default: %(default)s)")
+    
     protocol.add_argument("--batch-size", type=int, default=1,
                           help="inferences per call (default: %(default)s)")
+    
     protocol.add_argument("--clocks-fixed", action="store_true",
                           help="record that nvpmodel/jetson_clocks or the equivalent was applied")
+    
     protocol.add_argument("--notes", default="", help="free text recorded with the run")
+    
     protocol.add_argument("--allow-protocol-mismatch", action="store_true",
                           help="record results even though they are not comparable with those "
                                "already present; the override is written into every row")
 
     data = parser.add_argument_group("data and paths")
+    
     data.add_argument("--binaries-root", type=Path, default=DEFAULT_BINARIES,
                       help="where the exporter wrote artefacts (default: %(default)s)")
+    
     data.add_argument("--results-root", type=Path, default=DEFAULT_RESULTS,
                       help="where results are written (default: %(default)s)")
+    
     data.add_argument("--val-cache", type=Path, default=DEFAULT_VAL_CACHE,
                       help="validation .npy cache directory (default: %(default)s)")
+    
     data.add_argument("--val-images", type=Path,
                       help="specific .npy of uint8 NHWC images, bypassing the search")
+    
     data.add_argument("--pool", type=int, default=DEFAULT_POOL,
                       help="images cycled through during timing (default: %(default)s)")
 
     runtime = parser.add_argument_group("runtime")
+    
     runtime.add_argument("--only", nargs="+", metavar="MODEL",
                          help="benchmark only these models")
+    
     runtime.add_argument("--threads", type=int,
                          help="CPU runner thread count (default: all cores)")
+    
     runtime.add_argument("--power-interval", type=float, default=0.05,
                          help="seconds between power samples (default: %(default)s)")
+    
     runtime.add_argument("--no-power", action="store_true",
-                         help="skip power sampling entirely")
+                         help="skip power sampling entirely.")
+    
     runtime.add_argument("--list", action="store_true",
-                         help="list the artefacts that would be benchmarked, then exit")
+                         help="list the artefacts that would be benchmarked, then exit.")
     return parser.parse_args(argv)
 
 

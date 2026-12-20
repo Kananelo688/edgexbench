@@ -1,5 +1,6 @@
 """
 FILENAME:       src/edgexbench/bench/harness.py
+
 DESCRIPTION:    The measurement loop: warm-up, timed iterations, percentiles, telemetry and the
                 per-platform results ledger.
 

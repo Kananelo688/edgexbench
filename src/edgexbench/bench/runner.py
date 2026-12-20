@@ -1,27 +1,27 @@
 """
 FILENAME:       src/edgexbench/bench/runner.py
-DESCRIPTION:    The measurement contract shared by every platform.
 
-                This module defines what a benchmark run IS, before any platform implements one.
-                It holds the Runner interface, the host/device split, the three-stage timing, the
-                measurement protocol and its comparability check, and the resource-sampler
-                interface. Nothing here imports a vendor runtime; the per-platform runners under
-                bench/runners/ do that.
+DESCRIPTION:    The benchmark measurement contract shared by every platform.
 
-                Two invariants are enforced structurally rather than by convention, because both
-                are claims the thesis makes and neither survives being left to discipline:
+    This module defines the context of every experimental benchmark, before any platform implements one.
+    It holds the Runner interface, the host/device split, the three-stage timing, the
+    measurement protocol and its comparability check, and the resource-sampler
+    interface. Nothing here imports a vendor runtime; the per-platform runners under
+    bench/runners/ do that.
 
-                  1. PRE- AND POST-PROCESSING RUN ON THE HOST ON EVERY PLATFORM, outside the
-                     inference measurement window, including on accelerators able to do them
-                     on-chip. The Edge TPU cannot, so no platform is permitted to, and the
-                     comparison stays like-for-like. Runner.predict() is a template method: a
-                     subclass supplies the three stages and cannot reorder them or fold
-                     preprocessing into the device call.
+    The following are important design decisions:
 
-                  2. EVERY MEASUREMENT CARRIES ITS PROTOCOL. Warm-up count, iteration count,
-                     batch size, input geometry and validation set are hashed into a digest that
-                     is written beside the numbers. Two result sets with different digests are
-                     not comparable, and the harness refuses to treat them as though they were.
+        1. PRE- AND POST-PROCESSING RUN ON THE HOST ON EVERY PLATFORM, outside the
+            inference measurement window, including on accelerators able to do them
+            on-chip. The Edge TPU cannot, so no platform is permitted to, and the
+            comparison stays like-for-like. Runner.predict() is a template method: a
+            subclass supplies the three stages and cannot reorder them or fold
+            preprocessing into the device call.
+
+        2. EVERY MEASUREMENT CARRIES ITS PROTOCOL. Warm-up count, iteration count,
+            batch size, input geometry and validation set are hashed into a digest that
+            is written beside the numbers. Two result sets with different digests are
+            not comparable, and the harness.py refuses to treat them as though they were.
 AUTHOR:         Kananelo Chabeli
 DATE-CREATED:   2026-12-20
 """

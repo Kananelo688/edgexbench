@@ -1,29 +1,20 @@
 """
 FILENAME:       src/edgexbench/bench/telemetry.py
-DESCRIPTION:    Software power and memory telemetry, per platform, where the hardware exposes it.
 
-                Power availability differs sharply across the four platforms and the differences
-                are not incidental to the study:
+DESCRIPTION:    Software power and memory telemetry measured per platform, where the hardware exposes it.
 
-                  Jetson Orin Nano  INA3221 rails under sysfs hwmon. Board-level, includes SoC,
-                                    memory and the rest of the module.
-                  Raspberry Pi 5    PMIC ADC via vcgencmd, per-rail volts and amps. Covers the
-                                    board's own rails, not the USB-C input.
-                  x86 host          Intel RAPL energy counters, package domain only.
-                  Hailo-8           hailortcli power measurement, where the board and firmware
-                                    support it. Device only, not the carrier.
-                  Coral Edge TPU    nothing. No telemetry of any kind is exposed.
+    Power availability differs sharply across the four platforms:
+        1. Jetson Orin Nano     INA3221 rails under sysfs hwmon. Board-level, includes SoC,memory and the rest of the module.
+        3. Raspberry Pi 5       PMIC ADC via vcgencmd, per-rail volts and amps. Covers the board's own rails, not the USB-C input.
+        x86 host                Intel RAPL energy counters, package domain only.
+        Hailo-8                 hailortcli power measurement, where the board and firmware support it. Device only, not the carrier.
+        Coral Edge TPU          Nothing. No telemetry of any kind is exposed.
 
-                Every sampler therefore answers available() before it is used, and an
-                unavailable one states WHY. A blank power column must distinguish "this platform
-                cannot be measured in software" from "nobody ran the meter", because a reader
-                comparing a table of energy figures cannot otherwise tell, and the first is a
-                finding while the second is an omission.
+    Every sampler has to check for availabilit, using available(), before it is used, and an
+    unavailable one states WHY. 
 
-                NOTE: software power is NOT a substitute for the external meter. These counters
-                have unknown accuracy, unknown update rates and different domains per platform,
-                so they are comparable WITHIN a platform (model A against model B) and not
-                across platforms. Cross-platform energy claims rest on the external measurement.
+    NOTE: software power is NOT a substitute for the external meter. These counters have unknown accuracy, unknown update rates and different domains per platform,
+    so they are comparable WITHIN a platform (model A against model B) and not across platforms. Cross-platform energy claims rest on the external measurement.
 AUTHOR:         Kananelo Chabeli
 DATE-CREATED:   2026-12-20
 """
