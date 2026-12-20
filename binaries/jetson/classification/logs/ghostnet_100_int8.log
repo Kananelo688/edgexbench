@@ -285,3 +285,21 @@
 [INFO] [MemUsageStats] Peak memory usage of TRT CPU/GPU memory allocators: CPU 4 MiB, GPU 26 MiB
 [INFO] [MemUsageStats] Peak memory usage during Engine building and serialization: CPU: 2130 MiB
 [INFO] Loaded engine size: 8 MiB
+[INFO] [MemUsageChange] Init CUDA: CPU +2, GPU +0, now: CPU 75, GPU 2101 (MiB)
+[INFO] [MemUsageChange] Init builder kernel library: CPU +927, GPU +1097, now: CPU 1045, GPU 3243 (MiB)
+[INFO] Reading Calibration Cache for calibrator: EntropyCalibration2
+[INFO] Generated calibration scales using calibration cache. Make sure that calibration cache has latest scales.
+[INFO] To regenerate calibration cache, please delete the existing one. TensorRT will generate a new calibration cache.
+[INFO] Local timing cache in use. Profiling results in this builder pass will not be stored.
+[INFO] Detected 1 inputs and 1 output network tensors.
+[INFO] Total Host Persistent Memory: 600512
+[INFO] Total Device Persistent Memory: 32256
+[INFO] Total Scratch Memory: 0
+[INFO] [BlockAssignment] Started assigning block shifts. This will take 219 steps to complete.
+[INFO] [BlockAssignment] Algorithm ShiftNTopDown took 64.8184ms to assign 6 blocks to 219 nodes requiring 2396672 bytes.
+[INFO] Total Activation Memory: 2396160
+[INFO] Total Weights Memory: 6987780
+[INFO] Engine generation completed in 605.794 seconds.
+[INFO] [MemUsageStats] Peak memory usage of TRT CPU/GPU memory allocators: CPU 2 MiB, GPU 40 MiB
+[INFO] [MemUsageStats] Peak memory usage during Engine building and serialization: CPU: 2256 MiB
+[INFO] Loaded engine size: 8 MiB

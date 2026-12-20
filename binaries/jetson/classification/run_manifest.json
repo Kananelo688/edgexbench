@@ -1,7 +1,7 @@
 {
   "target": "jetson",
   "task": "classification",
-  "run_at": "2026-12-19 23:32:54",
+  "run_at": "2026-12-20 08:58:39",
   "toolchain": {
     "tensorrt": "10.3.0",
     "machine": "aarch64",
